@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>製図試験 学習管理</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Bebas+Neue&display=swap');
+:root{
+  --ink:#22201b;--paper:#f3efe6;--paper2:#e8e2d4;--card:#fbfaf5;--line:#c3b89e;
+  --blue:#2f6b5e;--blue-soft:#dce9e4;--red:#b5532e;--gold:#a8853c;--green:#4a7d3f;
+  --muted:#7a7261;--muted2:#998f78;--faint:#b0a892;
+  --shadow:rgba(40,35,20,.18);
+  --num:'Bebas Neue',Impact,sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --ink:#ece7da;--paper:#22211c;--paper2:#2c2a24;--card:#2a2823;--line:#4a4536;
+    --blue:#5fa896;--blue-soft:#22332e;--red:#d4794f;--gold:#c9a657;--green:#6fa861;
+    --muted:#a59c89;--muted2:#8a8170;--faint:#6b6557;
+    --shadow:rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:'Zen Kaku Gothic New',sans-serif;background:var(--paper);color:var(--ink);
+  background-image:linear-gradient(var(--line) .5px,transparent .5px),linear-gradient(90deg,var(--line) .5px,transparent .5px);
+  background-size:24px 24px;background-position:-1px -1px;min-height:100vh;
+  padding:20px 14px 60px;max-width:760px;margin:0 auto;-webkit-text-size-adjust:100%;
+}
+input,select,textarea,button{font-family:'Zen Kaku Gothic New',sans-serif}
+input,select,textarea{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:3px;padding:8px 10px;font-size:15px;outline:none}
+@media(prefers-color-scheme:dark){input,select,textarea{background:#1c1b17}}
+input:focus,textarea:focus{border-color:var(--blue)}
+button{cursor:pointer;border:1.5px solid var(--line);border-radius:3px;background:var(--paper2);color:var(--ink);font-size:14px;padding:8px 12px;font-weight:700;transition:all .12s}
+button:active{transform:scale(0.97)}
+.num{font-family:var(--num)}
+
+header{text-align:center;margin-bottom:18px}
+header .stamp{display:inline-block;border:2.5px solid var(--red);color:var(--red);font-family:var(--num);letter-spacing:3px;padding:2px 12px;transform:rotate(-3deg);font-size:12px;margin-bottom:10px;opacity:.85}
+header h1{font-weight:900;font-size:25px;letter-spacing:2px;line-height:1.2}
+header h1 .accent{color:var(--blue)}
+.cd-line{display:inline-flex;align-items:baseline;gap:8px;margin-top:8px;background:var(--blue);color:#fff;padding:5px 16px;border-radius:3px}
+.cd-line .cn{font-family:var(--num);font-size:26px;line-height:1}
+.cd-line .cl{font-size:11px;letter-spacing:1px;opacity:.9}
+.today-line{font-size:12px;color:var(--muted);margin-top:8px;letter-spacing:1px}
+.saved{font-size:11px;color:var(--faint);text-align:right;min-height:15px;margin-bottom:4px;font-family:var(--num);letter-spacing:1px}
+
+.stabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
+.stab{background:var(--paper2);border:1.5px solid var(--line);border-radius:3px;padding:9px 3px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);transition:all .12s}
+.stab .si{display:block;font-size:17px;margin-bottom:2px}
+.stab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:4px;box-shadow:0 5px 18px var(--shadow);padding:18px 16px;margin-bottom:16px}
+.sec-h{font-size:14px;font-weight:900;letter-spacing:1px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.sec-h::before{content:'';width:4px;height:14px;background:var(--red);display:inline-block;flex-shrink:0}
+.sec-h .cnt-badge{margin-left:auto;font-size:11px;color:var(--muted2);font-weight:400;font-family:var(--num);letter-spacing:1px}
+
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{font-size:12px;padding:5px 12px;border:1.5px solid var(--line);border-radius:3px;background:#fff;color:var(--muted);font-weight:700}
+@media(prefers-color-scheme:dark){.tab{background:#1c1b17}}
+.tab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+.row{display:flex;align-items:center;gap:9px;padding:9px 4px;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:none}
+.box{width:18px;height:18px;border:1.5px solid var(--blue);border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.box.dn{background:var(--blue)}
+.rt{font-size:14px;flex:1;min-width:0;word-break:break-all}
+.rt.dn{text-decoration:line-through;color:var(--faint)}
+.ttag{font-size:10px;padding:2px 8px;border-radius:2px;flex-shrink:0;font-weight:700;letter-spacing:.5px}
+.ts-s{background:var(--blue-soft);color:var(--blue)}
+.ts-k{background:#e4efe0;color:var(--green)}
+.ts-o{background:#f6ecd5;color:var(--gold)}
+@media(prefers-color-scheme:dark){.ts-k{background:#283324}.ts-o{background:#332b1a}}
+.xbtn{color:var(--faint);background:none;border:none;padding:4px 6px;flex-shrink:0;font-size:13px}
+.ar{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.ar input{flex:1;min-width:110px;font-size:14px}
+.ar .add-b{background:var(--blue);color:#fff;border-color:var(--blue);white-space:nowrap}
+
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kc{background:var(--paper2);border:1.5px solid var(--line);border-radius:3px;padding:11px 12px}
+.kn{font-size:13px;font-weight:900;margin-bottom:3px}
+.kn .knum{font-family:var(--num);color:var(--gold);font-size:16px;margin-right:4px}
+.ks{font-size:11px;color:var(--muted);margin-bottom:8px;min-height:14px}
+.mbt{height:7px;background:#fff;border:1px solid var(--line);border-radius:0;overflow:hidden;margin-bottom:7px}
+@media(prefers-color-scheme:dark){.mbt{background:#1c1b17}}
+.mbf{height:100%;background:var(--green);transition:width .3s}
+.kbs{display:flex;gap:4px}
+.kbs button{flex:1;font-size:11px;padding:5px 0;background:#fff;color:var(--muted);border-color:var(--line)}
+@media(prefers-color-scheme:dark){.kbs button{background:#1c1b17}}
+.kbs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.tc{background:var(--paper2);border:1.5px solid var(--line);border-radius:3px;padding:11px 12px}
+.tn{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.tdsp{font-family:var(--num);font-size:30px;line-height:1;letter-spacing:1px;margin-bottom:3px}
+.tdsp.run{color:var(--blue)}
+.tb{font-size:10px;color:var(--muted2);font-family:var(--num);letter-spacing:1px;margin-bottom:8px}
+.tbs{display:flex;gap:5px}
+.tbs button{flex:1;font-size:12px;padding:7px 0}
+.tbs .go{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tbs .stp{background:var(--red);color:#fff;border-color:var(--red)}
+
+.sr{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1.5px solid var(--line);border-radius:3px;background:var(--paper2);margin-bottom:6px}
+.sr:last-child{margin-bottom:0}
+.sr.lc{background:var(--blue-soft);border-color:var(--blue)}
+.sr.mc{background:#f6ecd5;border-color:var(--gold)}
+@media(prefers-color-scheme:dark){.sr.mc{background:#332b1a}}
+.sr.ps{opacity:.5}
+.sd{font-size:11px;color:var(--muted);min-width:58px;flex-shrink:0;font-weight:700}
+.sr.lc .sd{color:var(--blue)}
+.sr.mc .sd{color:var(--gold)}
+.sl{font-size:13px;flex:1;min-width:0}
+.sr.lc .sl,.sr.mc .sl{font-weight:700}
+.sbtn{width:22px;height:22px;border:1.5px solid var(--blue);border-radius:2px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;color:#fff}
+.sbtn.dn{background:var(--blue)}
+.stag{font-size:10px;padding:2px 8px;border-radius:2px;flex-shrink:0;font-weight:700;background:var(--blue-soft);color:var(--blue)}
+.sr.mc .stag{background:transparent;color:var(--gold)}
+.pace{font-size:11px;color:var(--muted);background:var(--paper2);border:1.5px solid var(--line);border-radius:3px;padding:6px 11px}
+.pace span{font-weight:900;color:var(--ink);font-family:var(--num);font-size:13px;letter-spacing:.5px}
+
+.pomo-w{background:var(--paper2);border:1.5px solid var(--line);border-radius:3px;padding:13px 14px;margin-bottom:14px}
+.pomo-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pomo-t{font-size:13px;font-weight:900}
+.pomo-st{font-size:11px;color:var(--muted);font-family:var(--num);letter-spacing:1px}
+.psets{display:flex;gap:7px}
+.ps2{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1.5px solid var(--line);border-radius:3px;background:#fff}
+@media(prefers-color-scheme:dark){.ps2{background:#1c1b17}}
+.ps2.dn{background:var(--blue);border-color:var(--blue)}
+.ps2-t{font-size:10px;color:var(--muted2);font-family:var(--num);letter-spacing:.5px}
+.ps2.dn .ps2-t{color:var(--blue-soft)}
+.ps2-ic{font-size:18px}
+.ps2-l{font-size:11px;color:var(--muted);font-weight:700}
+.ps2.dn .ps2-l{color:#fff}
+.psum{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+.psum span{font-weight:900;color:var(--ink)}
+
+.hcat-l{font-size:11px;color:var(--muted2);letter-spacing:1px;margin-bottom:6px;margin-top:6px;display:flex;align-items:center;gap:7px;font-weight:700}
+.hcat-b{flex:1;height:0;border-top:1px dashed var(--line)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:12px}
+.hi{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1.5px solid var(--line);border-radius:3px;background:#fff}
+@media(prefers-color-scheme:dark){.hi{background:#1c1b17}}
+.hi.dn{background:var(--blue);border-color:var(--blue)}
+.hil{font-size:13px;flex:1;min-width:0}
+.hi.dn .hil{color:#fff}
+.hi.dn .hck{color:#fff}
+.hck{color:var(--blue);font-size:13px}
+.hdel{margin-left:auto;color:var(--faint);background:none;border:none;padding:2px 4px;flex-shrink:0;font-size:11px}
+.hi.dn .hdel{color:var(--blue-soft)}
+.cbtn{font-size:11px;padding:5px 11px;border:1.5px solid var(--blue);border-radius:3px;background:var(--blue);color:#fff;white-space:nowrap;font-weight:700}
+.cnt{font-size:12px;color:var(--muted2);min-width:40px;text-align:right;font-family:var(--num);letter-spacing:.5px}
+.suki-badge{font-size:11px;background:#fff;border:1.5px solid var(--line);border-radius:2px;padding:3px 10px;color:var(--muted);font-weight:700;font-family:var(--num);letter-spacing:1px}
+@media(prefers-color-scheme:dark){.suki-badge{background:#1c1b17}}
+
+.wr{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.wl{font-size:12px;color:var(--muted);min-width:70px;font-weight:700}
+.wtr{flex:1;height:11px;background:#fff;border:1px solid var(--line);overflow:hidden}
+@media(prefers-color-scheme:dark){.wtr{background:#1c1b17}}
+.wf{height:100%;background:var(--green);transition:width .35s}
+.wadj{display:flex;gap:3px}
+.wadj button{width:26px;height:26px;font-size:16px;display:flex;align-items:center;justify-content:center;padding:0}
+.wp{font-size:12px;color:var(--muted2);min-width:38px;text-align:right;font-family:var(--num);letter-spacing:.5px}
+
+.tgd{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:14px}
+.dc{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dnm{font-size:11px;color:var(--muted);font-weight:700}
+.dnm.tod{color:var(--blue);font-weight:900}
+.dtr{width:26px;height:100px;background:#fff;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+@media(prefers-color-scheme:dark){.dtr{background:#1c1b17}}
+.df{width:100%;background:var(--blue);transition:height .3s}
+.df.low{background:var(--gold)}
+.df.zero{background:var(--line)}
+.dh{font-size:11px;font-weight:900;font-family:var(--num);letter-spacing:.5px}
+.dh.tod{color:var(--blue)}
+.pr{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.prnm{font-size:13px;min-width:92px;flex-shrink:0;font-weight:700}
+.prh{width:54px;font-size:14px;text-align:center;font-family:var(--num)}
+.pru{font-size:12px;color:var(--muted)}
+.prdb{display:flex;gap:3px}
+.prd{width:27px;height:27px;font-size:11px;display:flex;align-items:center;justify-content:center;padding:0;background:#fff;color:var(--muted2)}
+@media(prefers-color-scheme:dark){.prd{background:#1c1b17}}
+.prd.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tres{text-align:center;background:var(--blue);color:#fff;border-radius:3px;padding:15px}
+.tresn{font-family:var(--num);font-size:36px;line-height:1;letter-spacing:1px}
+.tresl{font-size:11px;opacity:.9;margin-top:3px;letter-spacing:1px}
+.bkr{display:flex;align-items:center;gap:8px;margin-top:10px;text-align:left}
+.bkl{font-size:12px;color:#fff;min-width:90px;opacity:.95}
+.bkt{flex:1;height:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.bkf{height:100%}
+.bkv{font-size:12px;color:#fff;min-width:36px;text-align:right;font-family:var(--num);opacity:.95}
+
+.blrow{border:1.5px solid var(--line);border-radius:3px;margin-bottom:8px;overflow:hidden}
+.blh{display:flex;align-items:center;gap:8px;padding:11px;background:var(--paper2)}
+.blh.ab{background:var(--blue-soft)}
+.blh.pb{opacity:.5}
+.blh.mb{background:#e4efe0}
+.blh.yb{background:#f6ecd5}
+@media(prefers-color-scheme:dark){.blh.mb{background:#283324}.blh.yb{background:#332b1a}}
+.bldot{width:9px;height:9px;background:var(--line);flex-shrink:0;transform:rotate(45deg)}
+.blh.ab .bldot{background:var(--blue)}
+.blh.mb .bldot{background:var(--green)}
+.blh.yb .bldot{background:var(--gold)}
+.bldt{font-size:11px;color:var(--muted);min-width:116px;flex-shrink:0;font-weight:700}
+.blh.ab .bldt{color:var(--blue)}
+.blh.mb .bldt{color:var(--green)}
+.blh.yb .bldt{color:var(--gold)}
+.blti{font-size:13px;font-weight:900;flex:1;min-width:0}
+.blbg{font-size:10px;padding:2px 8px;border-radius:2px;flex-shrink:0;font-weight:700;background:var(--blue-soft);color:var(--blue);white-space:nowrap}
+.blbg.m{background:#e4efe0;color:var(--green)}
+.blbg.y{background:#f6ecd5;color:var(--gold)}
+@media(prefers-color-scheme:dark){.blbg.m{background:#283324}.blbg.y{background:#332b1a}}
+.blbg.now{background:var(--red);color:#fff}
+.chev{font-size:11px;color:var(--muted2);transition:transform .2s;flex-shrink:0}
+.chev.op{transform:rotate(180deg)}
+.blbd{padding:11px;border-top:1.5px solid var(--line);background:var(--card)}
+.blmm{width:100%;font-size:13px;min-height:48px;resize:vertical;border-left:3px solid var(--gold);background:var(--card)}
+.blt2{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.blt2:last-child{border-bottom:none}
+.blck{width:18px;height:18px;border:1.5px solid var(--blue);border-radius:2px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;color:#fff}
+.blck.dn{background:var(--blue)}
+.bltx{font-size:13px;flex:1;word-break:break-all}
+.bltx.dn{text-decoration:line-through;color:var(--faint)}
+.bladd{display:flex;gap:6px;margin-top:8px}
+.bladd input{flex:1;font-size:13px}
+.bladd .add-b{background:var(--blue);color:#fff;border-color:var(--blue);white-space:nowrap}
+.blpg{height:5px;background:var(--paper2);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.blpgf{height:100%;background:var(--green)}
+.blpl{font-size:10px;color:var(--muted2);margin-top:4px;text-align:right;font-family:var(--num);letter-spacing:1px}
+
+.footer{text-align:center;font-size:11px;color:var(--faint);padding:10px 0 0;margin-top:8px}
+.reset-btn{font-size:11px;color:var(--faint);background:none;border:none;text-decoration:underline;margin-top:6px;padding:4px}
+.empty{text-align:center;color:var(--faint);font-size:13px;padding:14px}
+</style>
+</head>
+<body>
+<header>
+  <span class="stamp">SEIZU STUDY LOG</span>
+  <h1>製図<span class="accent">試験</span>学習管理</h1>
+  <div class="cd-line"><span class="cl">本番まで</span><span class="cn" id="dl">--</span><span class="cl">日</span></div>
+  <div class="today-line" id="ts">--</div>
+</header>
+<div class="saved" id="saved"></div>
+<div class="stabs">
+  <button class="stab" onclick="sec('s')"><span class="si">✎</span>製図</button>
+  <button class="stab" onclick="sec('l')"><span class="si">❀</span>生活</button>
+  <button class="stab" onclick="sec('t')"><span class="si">◷</span>時間</button>
+  <button class="stab" onclick="sec('p')"><span class="si">▦</span>計画</button>
+</div>
+<div id="ss"></div>
+<div id="sl" style="display:none"></div>
+<div id="st" style="display:none"></div>
+<div id="sp" style="display:none"></div>
+<div class="footer">
+  <div>製図試験 学習管理 ／ DRAWING EXAM LOG</div>
+  <button class="reset-btn" onclick="resetAll()">データを全部リセット</button>
+</div>
+
+<script>
+const EXAM=new Date('2026-10-11T00:00:00');
+function today0(){const t=new Date();t.setHours(0,0,0,0);return t;}
+const DW=['水','木','金','土','日','月','火'];
+function widx(){return (new Date().getDay()+5)%7;}
+function dd(s){const x=new Date(s);x.setHours(0,0,0,0);return x;}
+function fd(dt){return (dt.getMonth()+1)+'/'+dt.getDate();}
+function ds(dt){return['日','月','火','水','木','金','土'][dt.getDay()];}
+function ff(dt){return dt.getFullYear()+'年'+(dt.getMonth()+1)+'月'+dt.getDate()+'日('+ds(dt)+')';}
+const CAT={morning:'朝ルーティン',voice:'声・インプット',reset:'振り返り・整える',seizu:'製図準備'};
+const CATO=['morning','voice','reset','seizu'];
+const TL={seizu:'製図',kijutsu:'記述',other:'その他'};
+const SK=['1','5','15','30'];
+const SL={'1':'1分','5':'5分','15':'15分','30':'30分'};
+const KEY='seizu_mgr_bp_v2';
+
+const DEF={
+  cur:'s',activeTab:'all',
+  tasks:[{id:1,text:'課題4 解答例の平面図をトレース',type:'seizu',done:false},{id:2,text:'課題4 断面図をトレース',type:'seizu',done:false},{id:3,text:'課題4 記述⑴〜⑻を解答例で読み込む',type:'kijutsu',done:false}],
+  ntid:20,
+  kadai:[{id:4,name:'課題4',sub:'地域図書館',steps:['エスキース','作図','記述'],done:[]},{id:5,name:'課題5',sub:'',steps:['エスキース','作図','記述'],done:[]},{id:6,name:'課題6',sub:'',steps:['エスキース','作図','記述'],done:[]},{id:7,name:'課題7',sub:'',steps:['エスキース','作図','記述'],done:[]},{id:8,name:'課題8',sub:'',steps:['エスキース','作図','記述'],done:[]},{id:9,name:'課題9',sub:'',steps:['エスキース','作図','記述'],done:[]},{id:10,name:'課題10',sub:'',steps:['エスキース','作図','記述'],done:[]}],
+  timers:[{id:'a',name:'エスキース',best:null,running:false,elapsed:0,startedAt:null},{id:'b',name:'作図',best:null,running:false,elapsed:0,startedAt:null},{id:'c',name:'記述',best:null,running:false,elapsed:0,startedAt:null},{id:'d',name:'通し1課題',best:null,running:false,elapsed:0,startedAt:null}],
+  sched:[{date:'2026-06-03',type:'k',label:'課題4 開始（地域図書館）',done:false},{date:'2026-06-07',type:'k',label:'課題4 提出目標',done:false},{date:'2026-06-10',type:'l',label:'講義10回目（根岸水曜）'},{date:'2026-06-11',type:'k',label:'課題5 提出目標',done:false},{date:'2026-06-16',type:'k',label:'課題6 提出目標',done:false},{date:'2026-06-17',type:'l',label:'講義11回目・模擬試験①'},{date:'2026-06-21',type:'k',label:'課題7 提出目標',done:false},{date:'2026-06-24',type:'l',label:'講義12回目（根岸水曜）'},{date:'2026-06-26',type:'k',label:'課題8 提出目標',done:false},{date:'2026-07-01',type:'k',label:'課題9 提出目標',done:false},{date:'2026-07-06',type:'k',label:'課題10 提出目標',done:false},{date:'2026-07-11',type:'m',label:'課題4〜10 提出締切！'}],
+  habits:[{id:1,label:'塩白湯',cat:'morning',done:false},{id:2,label:'立つトレ',cat:'morning',done:false},{id:3,label:'眼筋トレーニング',cat:'morning',done:false},{id:4,label:'10分読書',cat:'morning',done:false},{id:5,label:'文字と線の練習',cat:'seizu',done:false},{id:6,label:'ボイトレ',cat:'voice',done:false},{id:7,label:'Voicy',cat:'voice',done:false},{id:8,label:'新聞',cat:'voice',done:false},{id:9,label:'日刊カモタイム',cat:'voice',done:false},{id:10,label:'10分掃除',cat:'reset',done:false},{id:11,label:'プロダクティビティノート',cat:'reset',done:false}],
+  nhid:20,
+  pomo:[{id:1,label:'レッツ朝活 ①',time:'5:10〜6:00',days:[0,1,2,3,4,5,6],done:false},{id:2,label:'レッツ朝活 ②',time:'6:05〜7:00',days:[0,1,2,3,4,5,6],done:false},{id:3,label:'レッツ夜活',time:'21:30〜23:00',days:[6,0,2],done:false}],
+  spor:[{id:1,label:'声のレッスン（月4）',count:0},{id:2,label:'ジム / サウナ（週3〜4）',count:0},{id:3,label:'速読レッスン（月2）',count:0}],
+  nsid:10,
+  sukis:[{id:1,label:'立つトレ',time:1,count:0},{id:2,label:'眼筋トレーニング',time:1,count:0},{id:3,label:'Voicy',time:5,count:0},{id:4,label:'日刊カモタイム読む',time:5,count:0},{id:5,label:'文字と線の練習',time:5,count:0},{id:6,label:'10分読書',time:15,count:0},{id:7,label:'記述を読み込む',time:15,count:0},{id:8,label:'エスキース一部練習',time:30,count:0}],
+  nxid:20,
+  weeks:[{label:'6月',target:4,done:0},{label:'7月',target:8,done:0},{label:'8月',target:8,done:0},{label:'9月',target:6,done:0},{label:'10月前半',target:2,done:0}],
+  presets:[{id:1,name:'睡眠',hours:7,days:[0,1,2,3,4,5,6],color:'#5fa896'},{id:2,name:'仕事・外出',hours:8,days:[6,0,1,2,3],color:'#a8853c'},{id:3,name:'食事・身支度',hours:1.5,days:[0,1,2,3,4,5,6],color:'#b5532e'},{id:4,name:'習慣ルーティン',hours:1.5,days:[0,1,2,3,4,5,6],color:'#4a7d3f'},{id:5,name:'レッツ朝活サロン',hours:1.8,days:[0,1,2,3,4,5,6],color:'#cdb892'},{id:6,name:'その他予定',hours:1,days:[3,4],color:'#9a9486'}],
+  npid:10,
+  ob:{},
+  blocks:[
+    {id:1,start:'2026-06-03',end:'2026-06-23',title:'早期課題 追い込み期',badge:'早期',bt:'',memo:'課題4〜10を1課題ずつ提出。まず解答例トレースからスタート。',tasks:[{id:1,text:'課題4 提出',done:false},{id:2,text:'課題5 提出',done:false},{id:3,text:'課題6 提出',done:false},{id:4,text:'課題7 提出',done:false},{id:5,text:'課題8 提出',done:false},{id:6,text:'課題9 提出',done:false},{id:7,text:'課題10 提出（〜7/11）',done:false}],ni:10},
+    {id:2,start:'2026-06-24',end:'2026-07-14',title:'模擬試験① / 課題提出完了',badge:'模試①',bt:'m',memo:'6/24 模擬試験①。7/11締切までに残り課題を提出。',tasks:[{id:1,text:'模擬試験① 受験（6/24）',done:false},{id:2,text:'残り課題を提出（〜7/11）',done:false}],ni:10},
+    {id:3,start:'2026-07-15',end:'2026-08-04',title:'お休み期間（課題発表待ち）',badge:'休講',bt:'y',memo:'課題発表＆後半教材作成期間。基礎の復習をしておこう。',tasks:[{id:1,text:'後半教材が届いたら内容確認',done:false},{id:2,text:'早期課題の振り返り',done:false}],ni:10},
+    {id:4,start:'2026-08-05',end:'2026-09-15',title:'後半講義 / 作図スピードアップ期',badge:'後半',bt:'',memo:'後半講義スタート。通し練習を週1以上。作図スピードを上げる。',tasks:[{id:1,text:'後半 課題1 提出',done:false},{id:2,text:'後半 課題2 提出',done:false},{id:3,text:'後半 課題3 提出',done:false},{id:4,text:'後半 課題4 提出',done:false},{id:5,text:'後半 課題5 提出',done:false},{id:6,text:'通し練習 週1以上',done:false}],ni:10},
+    {id:5,start:'2026-09-16',end:'2026-09-22',title:'模擬試験② / 弱点強化',badge:'模試②',bt:'m',memo:'9/16 模擬試験②（後半 講義6回目）。弱点を集中強化。',tasks:[{id:1,text:'模擬試験② 受験（9/16）',done:false},{id:2,text:'弱点整理',done:false}],ni:10},
+    {id:6,start:'2026-09-23',end:'2026-10-10',title:'模擬試験③ / 本番直前',badge:'模試③',bt:'m',memo:'9/23 模擬試験③（後半 講義8回目）。記述を固めて自信をつける！',tasks:[{id:1,text:'模擬試験③ 受験（9/23）',done:false},{id:2,text:'記述テンプレートを固める',done:false},{id:3,text:'通し練習 最終確認',done:false},{id:4,text:'製図用具・持ち物チェック',done:false}],ni:10},
+    {id:7,start:'2026-10-11',end:'2026-10-11',title:'本番！一級建築士 製図試験',badge:'試験当日',bt:'m',memo:'全力を出し切ろう！',tasks:[],ni:1},
+  ],
+};
+
+let S;
+try{const r=localStorage.getItem(KEY);S=r?Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(r)):JSON.parse(JSON.stringify(DEF));}catch(e){S=JSON.parse(JSON.stringify(DEF));}
+
+let sv;
+function save(){clearTimeout(sv);sv=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S));var el=document.getElementById('saved');if(el){el.textContent='SAVED ✓';setTimeout(function(){el.textContent='';},1800);}}catch(e){}},500);}
+function resetAll(){if(confirm('本当に全データをリセットする？この操作は戻せないよ。')){localStorage.removeItem(KEY);location.reload();}}
+
+function sec(id){
+  S.cur=id;save();
+  ['s','l','t','p'].forEach(function(x){document.getElementById('s'+x).style.display=x===id?'block':'none';});
+  document.querySelectorAll('.stab').forEach(function(b,i){b.classList.toggle('on',['s','l','t','p'][i]===id);});
+  if(id==='s')buildSeizu();
+  if(id==='l')buildLife();
+  if(id==='t')renderTime();
+  if(id==='p')renderBlocks();
+}
+function uh(){document.getElementById('ts').textContent=ff(today0());document.getElementById('dl').textContent=Math.max(0,Math.ceil((EXAM-new Date())/86400000));}
+
+function buildSeizu(){
+  document.getElementById('ss').innerHTML=
+  '<div class="card"><div class="sec-h">今日のタスク</div><div class="tabs" id="ttabs"></div><div id="tlist"></div>'+
+  '<div class="ar"><input type="text" id="nti" placeholder="タスクを追加..." /><select id="ntt"><option value="seizu">製図</option><option value="kijutsu">記述</option><option value="other">その他</option></select><button class="add-b" onclick="addTask()">＋ 追加</button></div></div>'+
+  '<div class="card"><div class="sec-h">課題の進捗（4〜10回目）</div><div class="kg" id="kg"></div></div>'+
+  '<div class="card"><div class="sec-h">タイムアタック</div><div class="tg" id="timg"></div></div>'+
+  '<div class="card"><div class="sec-h">6/3〜7/11 詳細スケジュール</div><div style="margin-bottom:12px"><div class="pace">提出ペース：<span id="pace">--</span></div></div><div id="schg"></div></div>';
+  renderTabs();renderTasks();renderKadai();renderTimers();renderSched();
+}
+function renderTabs(){var el=document.getElementById('ttabs');if(!el)return;el.innerHTML=[{id:'all',l:'すべて'},{id:'seizu',l:'製図'},{id:'kijutsu',l:'記述'},{id:'other',l:'その他'}].map(function(t){return '<button class="tab '+(S.activeTab===t.id?'on':'')+'" onclick="setTab(\''+t.id+'\')">'+t.l+'</button>';}).join('');}
+function setTab(id){S.activeTab=id;save();renderTabs();renderTasks();}
+function renderTasks(){var el=document.getElementById('tlist');if(!el)return;var f=S.activeTab==='all'?S.tasks:S.tasks.filter(function(t){return t.type===S.activeTab;});if(!f.length){el.innerHTML='<div class="empty">タスクなし</div>';return;}el.innerHTML=f.map(function(t){return '<div class="row"><div class="box '+(t.done?'dn':'')+'" onclick="togTask('+t.id+')">'+(t.done?'✓':'')+'</div><span class="rt '+(t.done?'dn':'')+'" onclick="togTask('+t.id+')">'+t.text+'</span><span class="ttag ts-'+(t.type==='seizu'?'s':t.type==='kijutsu'?'k':'o')+'">'+TL[t.type]+'</span><button class="xbtn" onclick="delTask('+t.id+')">✕</button></div>';}).join('');}
+function togTask(id){var t=S.tasks.find(function(t){return t.id===id;});if(t){t.done=!t.done;save();renderTasks();}}
+function delTask(id){S.tasks=S.tasks.filter(function(t){return t.id!==id;});save();renderTasks();}
+function addTask(){var i=document.getElementById('nti'),tp=document.getElementById('ntt').value,tx=i.value.trim();if(!tx)return;S.tasks.push({id:S.ntid++,text:tx,type:tp,done:false});i.value='';save();renderTasks();}
+
+function renderKadai(){var el=document.getElementById('kg');if(!el)return;el.innerHTML=S.kadai.map(function(k,ki){var p=Math.round((k.done.length/k.steps.length)*100);var num=k.name.replace('課題','');return '<div class="kc"><div class="kn"><span class="knum">'+num+'</span>'+k.sub+'</div><div class="ks"></div><div class="mbt"><div class="mbf" style="width:'+p+'%"></div></div><div class="kbs">'+k.steps.map(function(s,si){return '<button class="'+(k.done.indexOf(si)>=0?'on':'')+'" onclick="togK('+ki+','+si+')">'+s+'</button>';}).join('')+'</div></div>';}).join('');}
+function togK(ki,si){var k=S.kadai[ki];var i=k.done.indexOf(si);if(i>=0)k.done.splice(i,1);else k.done.push(si);save();renderKadai();}
+
+function fmt(ms){var t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor((t%3600)/60),s=t%60;function p(n){return (n<10?'0':'')+n;}return h>0?h+':'+p(m)+':'+p(s):p(m)+':'+p(s);}
+function ge(t){return t.running?t.elapsed+(Date.now()-t.startedAt):t.elapsed;}
+function renderTimers(){var el=document.getElementById('timg');if(!el)return;el.innerHTML=S.timers.map(function(t,i){return '<div class="tc"><div class="tn">'+t.name+'</div><div class="tdsp" id="td'+t.id+'">'+fmt(ge(t))+'</div><div class="tb">'+(t.best?'BEST '+fmt(t.best):'BEST --')+'</div><div class="tbs"><button class="'+(t.running?'stp':'go')+'" onclick="togTim('+i+')">'+(t.running?'停止':'計測')+'</button><button onclick="rstTim('+i+')">↺</button></div></div>';}).join('');}
+function togTim(i){var t=S.timers[i];if(t.running){t.elapsed+=Date.now()-t.startedAt;t.running=false;t.startedAt=null;if(!t.best||t.elapsed<t.best)t.best=t.elapsed;}else{t.running=true;t.startedAt=Date.now();}save();renderTimers();}
+function rstTim(i){var t=S.timers[i];t.running=false;t.elapsed=0;t.startedAt=null;save();renderTimers();}
+function tickTim(){S.timers.forEach(function(t){if(!t.running)return;var el=document.getElementById('td'+t.id);if(el){el.textContent=fmt(ge(t));el.className='tdsp run';}});}
+
+function renderSched(){var el=document.getElementById('schg');if(!el)return;var T=today0();el.innerHTML=S.sched.map(function(s,i){var dt=dd(s.date),past=dd(s.date)<T&&dd(s.date).getTime()!==T.getTime(),tod=dd(s.date).getTime()===T.getTime();var c='sr';if(s.type==='l')c+=' lc';else if(s.type==='m')c+=' mc';if(past)c+=' ps';var dl=fd(dt)+'('+ds(dt)+')'+(tod?' 今日':'');var r=s.type==='k'?'<div class="sbtn '+(s.done?'dn':'')+'" onclick="togSch('+i+')">'+(s.done?'✓':'')+'</div>':'<span class="stag">'+(s.type==='l'?'講義':'締切')+'</span>';return '<div class="'+c+'"><span class="sd">'+dl+'</span><span class="sl">'+s.label+'</span>'+r+'</div>';}).join('');var rem=S.sched.filter(function(s){return s.type==='k'&&!s.done;}).length;var dl2=Math.max(1,Math.ceil((dd('2026-07-11')-T)/86400000));var pe=document.getElementById('pace');if(pe)pe.textContent=rem>0?'約'+Math.round(dl2/rem)+'日に1課題（残り'+rem+'課題）':'完了！';}
+function togSch(i){S.sched[i].done=!S.sched[i].done;save();renderSched();}
+
+function buildLife(){
+  document.getElementById('sl').innerHTML=
+  '<div class="card">'+
+  '<div class="pomo-w"><div class="pomo-h"><span class="pomo-t">レッツ朝活サロン</span><span class="pomo-st">朝活 / 夜活</span></div><div class="psets" id="psets"></div><div class="psum" id="psum"></div></div>'+
+  '<div class="sec-h">毎日ルーティン<span class="cnt-badge" id="hprog"></span></div>'+
+  '<div id="hlist"></div>'+
+  '<div class="ar"><input type="text" id="nhi" placeholder="追加する習慣..." /><select id="nhc"><option value="morning">朝ルーティン</option><option value="voice">声・インプット</option><option value="reset">振り返り・整える</option><option value="seizu">製図準備</option></select><button class="add-b" onclick="addHabit()">＋ 追加</button></div></div>'+
+  '<div class="card"><div class="sec-h">不定期イベント</div><div id="splist"></div><div class="ar"><input type="text" id="nsp" placeholder="追加する予定..." /><button class="add-b" onclick="addSpor()">＋ 追加</button></div></div>'+
+  '<div class="card"><div class="sec-h">空き時間にやること</div><div id="suklist"></div><div class="ar"><input type="text" id="nsk" placeholder="やること..." /><select id="nskt"><option value="1">1分</option><option value="5">5分</option><option value="15">15分</option><option value="30">30分</option></select><button class="add-b" onclick="addSuki()">＋ 追加</button></div></div>'+
+  '<div class="card"><div class="sec-h">月別 進捗メーター</div><div id="wbars"></div></div>';
+  renderPomo();renderHabits();renderSpor();renderSukis();renderWeeks();
+}
+function renderPomo(){var ps=document.getElementById('psets'),pm=document.getElementById('psum');if(!ps||!pm)return;var TI=widx();var todays=S.pomo.filter(function(p){return !p.days||p.days.indexOf(TI)>=0;});if(!todays.length){ps.innerHTML='<div class="empty" style="flex:1">今日の朝活・夜活はお休み日</div>';pm.innerHTML='';return;}var dc=todays.filter(function(p){return p.done;}).length;ps.innerHTML=todays.map(function(p){var i=S.pomo.indexOf(p);return '<div class="ps2 '+(p.done?'dn':'')+'" onclick="togPomo('+i+')"><span class="ps2-t">'+p.time+'</span><span class="ps2-ic">'+(p.done?'✅':'⭕')+'</span><span class="ps2-l">'+p.label+'</span></div>';}).join('');pm.innerHTML=dc===0?'今日はまだ参加してないよ〜':dc===todays.length?'<span>今日の予定ぜんぶ参加！🎉</span>':'<span>'+dc+' / '+todays.length+'</span> 参加済み';}
+function togPomo(i){S.pomo[i].done=!S.pomo[i].done;save();renderPomo();}
+function renderHabits(){var el=document.getElementById('hlist');if(!el)return;var tot=S.habits.length,dc=S.habits.filter(function(h){return h.done;}).length;var pg=document.getElementById('hprog');if(pg)pg.textContent=dc+' / '+tot;var html='';CATO.forEach(function(cat){var its=S.habits.filter(function(h){return h.cat===cat;});if(!its.length)return;html+='<div class="hcat-l">'+CAT[cat]+'<div class="hcat-b"></div></div><div class="hgrid">'+its.map(function(h){return '<div class="hi '+(h.done?'dn':'')+'" onclick="togHab('+h.id+')"><span class="hil">'+h.label+'</span>'+(h.done?'<span class="hck">✓</span>':'')+'<button class="hdel" onclick="event.stopPropagation();delHab('+h.id+')">✕</button></div>';}).join('')+'</div>';});el.innerHTML=html;}
+function togHab(id){var h=S.habits.find(function(h){return h.id===id;});if(h){h.done=!h.done;save();renderHabits();}}
+function delHab(id){S.habits=S.habits.filter(function(h){return h.id!==id;});save();renderHabits();}
+function addHabit(){var i=document.getElementById('nhi'),c=document.getElementById('nhc').value,l=i.value.trim();if(!l)return;S.habits.push({id:S.nhid++,label:l,cat:c,done:false});i.value='';save();renderHabits();}
+function renderSpor(){var el=document.getElementById('splist');if(!el)return;el.innerHTML=S.spor.map(function(s){return '<div class="row"><span class="rt">'+s.label+'</span><span class="cnt">計'+s.count+'</span><button class="cbtn" onclick="cntSpor('+s.id+')">✓ やった</button><button class="xbtn" onclick="delSpor('+s.id+')">✕</button></div>';}).join('');}
+function cntSpor(id){var s=S.spor.find(function(s){return s.id===id;});if(s){s.count++;save();renderSpor();}}
+function delSpor(id){S.spor=S.spor.filter(function(s){return s.id!==id;});save();renderSpor();}
+function addSpor(){var i=document.getElementById('nsp'),l=i.value.trim();if(!l)return;S.spor.push({id:S.nsid++,label:l,count:0});i.value='';save();renderSpor();}
+function renderSukis(){var el=document.getElementById('suklist');if(!el)return;var html='';SK.forEach(function(t){var its=S.sukis.filter(function(s){return String(s.time)===t;});if(!its.length)return;html+='<div style="margin-bottom:14px"><div style="margin-bottom:6px"><span class="suki-badge">'+SL[t]+'</span></div>'+its.map(function(s){return '<div class="row"><span class="rt">'+s.label+'</span><span class="cnt">'+s.count+'</span><button class="cbtn" onclick="cntSuki('+s.id+')">✓ やった</button><button class="xbtn" onclick="delSuki('+s.id+')">✕</button></div>';}).join('')+'</div>';});el.innerHTML=html;}
+function cntSuki(id){var s=S.sukis.find(function(s){return s.id===id;});if(s){s.count++;save();renderSukis();}}
+function delSuki(id){S.sukis=S.sukis.filter(function(s){return s.id!==id;});save();renderSukis();}
+function addSuki(){var i=document.getElementById('nsk'),t=parseInt(document.getElementById('nskt').value),l=i.value.trim();if(!l)return;S.sukis.push({id:S.nxid++,label:l,time:t,count:0});i.value='';save();renderSukis();}
+function renderWeeks(){var el=document.getElementById('wbars');if(!el)return;el.innerHTML=S.weeks.map(function(w,i){var p=Math.min(100,Math.round((w.done/w.target)*100));return '<div class="wr"><span class="wl">'+w.label+'</span><div class="wtr"><div class="wf" style="width:'+p+'%"></div></div><div class="wadj"><button onclick="adjW('+i+',-1)">−</button><button onclick="adjW('+i+',1)">＋</button></div><span class="wp">'+w.done+'/'+w.target+'</span></div>';}).join('');}
+function adjW(i,d){var w=S.weeks[i];w.done=Math.max(0,Math.min(w.target,w.done+d));save();renderWeeks();}
+
+function calDay(wi){var u=0;S.presets.forEach(function(p){if(p.days.indexOf(wi)>=0)u+=p.hours;});return Math.max(0,24-u);}
+function renderTime(){document.getElementById('st').innerHTML='<div class="card"><div class="sec-h">予定を入力（h/日 × 曜日）</div><div id="pgrid"></div><div class="ar"><input type="text" id="npn" placeholder="予定を追加..." /><button class="add-b" onclick="addPr()">＋ 追加</button></div></div><div class="card"><div class="sec-h">製図に使える時間（週）</div><div class="tgd" id="wgrid"></div><div class="tres"><div class="tresn" id="trn">--</div><div class="tresl">製図に使える時間 / 週</div><div id="bkd"></div></div></div>';renderPresets();renderTimeWeek();}
+function renderPresets(){var el=document.getElementById('pgrid');if(!el)return;el.innerHTML=S.presets.map(function(p,i){return '<div class="pr"><span class="prnm">'+p.name+'</span><input class="prh" type="number" min="0" max="24" step="0.5" value="'+p.hours+'" onchange="updPH('+i+',this.value)" /><span class="pru">h</span><div class="prdb">'+DW.map(function(d,di){return '<button class="prd '+(p.days.indexOf(di)>=0?'on':'')+'" onclick="togPD('+i+','+di+')">'+d+'</button>';}).join('')+'</div><button class="xbtn" onclick="delPr('+p.id+')">✕</button></div>';}).join('');}
+function renderTimeWeek(){var el=document.getElementById('wgrid');if(!el)return;var TI=widx();var fr=DW.map(function(_,di){return calDay(di);});var tot=fr.reduce(function(a,b){return a+b;},0);el.innerHTML=fr.map(function(h,di){var p=Math.round((h/24)*100);var it=di===TI;var bc='df'+(h===0?' zero':h<2?' low':'');return '<div class="dc"><span class="dnm '+(it?'tod':'')+'">'+DW[di]+'</span><div class="dtr"><div class="'+bc+'" style="height:'+p+'%"></div></div><span class="dh '+(it?'tod':'')+'">'+(h%1===0?h:h.toFixed(1))+'h</span></div>';}).join('');var tn=document.getElementById('trn');if(tn)tn.textContent=tot.toFixed(1)+'h';var bk=document.getElementById('bkd');if(bk)bk.innerHTML=S.presets.map(function(p){return {name:p.name,hours:p.hours*p.days.length,color:p.color};}).concat([{name:'製図（残り）',hours:tot,color:'#fff'}]).map(function(b){return '<div class="bkr"><span class="bkl">'+b.name+'</span><div class="bkt"><div class="bkf" style="width:'+Math.min(100,Math.round(b.hours/168*100))+'%;background:'+b.color+'"></div></div><span class="bkv">'+b.hours.toFixed(1)+'h</span></div>';}).join('');}
+function updPH(i,v){S.presets[i].hours=parseFloat(v)||0;save();renderTimeWeek();}
+function togPD(i,di){var d=S.presets[i].days;var x=d.indexOf(di);if(x>=0)d.splice(x,1);else d.push(di);save();renderPresets();renderTimeWeek();}
+function delPr(id){S.presets=S.presets.filter(function(p){return p.id!==id;});save();renderPresets();renderTimeWeek();}
+function addPr(){var i=document.getElementById('npn'),n=i.value.trim();if(!n)return;var cs=['#5fa896','#a8853c','#b5532e','#4a7d3f','#cdb892','#9a9486'];S.presets.push({id:S.npid++,name:n,hours:1,days:[0,1,2,3,4,5,6],color:cs[S.presets.length%cs.length]});i.value='';save();renderPresets();renderTimeWeek();}
+
+function isCB(b){var s=dd(b.start),e=dd(b.end);e.setHours(23,59,59,999);var T=today0();return T>=s&&T<=e;}
+function isPB(b){var e=dd(b.end);e.setHours(23,59,59,999);return e<today0();}
+function renderBlocks(){document.getElementById('sp').innerHTML='<div class="card"><div class="sec-h">10/11まで ブロック計画</div><div id="blist"></div></div>';document.getElementById('blist').innerHTML=S.blocks.map(function(b,bi){var ic=isCB(b),ip=isPB(b);var io=S.ob[b.id]!==undefined?S.ob[b.id]:ic;var s=dd(b.start),e=dd(b.end);var dr=b.start===b.end?fd(s)+'('+ds(s)+')':fd(s)+'('+ds(s)+') 〜 '+fd(e)+'('+ds(e)+')';var tot=b.tasks.length,don=b.tasks.filter(function(t){return t.done;}).length;var p=tot>0?Math.round((don/tot)*100):0;var hc='blh';if(ic)hc+=' ab';else if(b.bt==='m')hc+=' mb';else if(b.bt==='y')hc+=' yb';if(ip&&!ic)hc+=' pb';var bc='blbg'+(b.bt==='m'?' m':b.bt==='y'?' y':'')+(ic?' now':'');var body=io?'<div class="blbd"><textarea class="blmm" onchange="updM('+bi+',this.value)">'+b.memo+'</textarea><div style="margin-top:8px">'+b.tasks.map(function(t,ti){return '<div class="blt2"><div class="blck '+(t.done?'dn':'')+'" onclick="togBT('+bi+','+ti+')">'+(t.done?'✓':'')+'</div><span class="bltx '+(t.done?'dn':'')+'" onclick="togBT('+bi+','+ti+')">'+t.text+'</span><button class="xbtn" onclick="delBT('+bi+','+ti+')">✕</button></div>';}).join('')+'</div><div class="bladd"><input type="text" id="bti'+b.id+'" placeholder="やることを追加..." /><button class="add-b" onclick="addBT('+bi+','+b.id+')">＋</button></div>'+(tot>0?'<div class="blpg"><div class="blpgf" style="width:'+p+'%"></div></div><div class="blpl">'+don+'/'+tot+' 完了</div>':'')+'</div>':'';return '<div class="blrow"><div class="'+hc+'" onclick="togB('+b.id+')"><div class="bldot"></div><span class="bldt">'+dr+'</span><span class="blti">'+b.title+'</span><span class="'+bc+'">'+(ic?'進行中':b.badge)+'</span><span class="chev '+(io?'op':'')+'">▼</span></div>'+body+'</div>';}).join('');}
+function togB(id){var b=S.blocks.find(function(b){return b.id===id;});var c=S.ob[id];S.ob[id]=c===undefined?!isCB(b):!c;save();renderBlocks();}
+function updM(bi,v){S.blocks[bi].memo=v;save();}
+function togBT(bi,ti){S.blocks[bi].tasks[ti].done=!S.blocks[bi].tasks[ti].done;save();renderBlocks();}
+function delBT(bi,ti){S.blocks[bi].tasks.splice(ti,1);save();renderBlocks();}
+function addBT(bi,bid){var i=document.getElementById('bti'+bid),t=i.value.trim();if(!t)return;S.blocks[bi].tasks.push({id:S.blocks[bi].ni++,text:t,done:false});i.value='';save();renderBlocks();}
+
+uh();
+sec(S.cur||'s');
+setInterval(tickTim,1000);
+setInterval(uh,60000);
+</script>
+</body>
+</html>

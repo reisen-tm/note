@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>製図タイムトレーナー</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Bebas+Neue&display=swap');
+  :root{
+    --ink:#1a1a17;--paper:#f4f1e9;--paper2:#ebe6d8;--line:#c9bfa6;
+    --blue:#2e4d8c;--blue-soft:#dfe6f2;--red:#c0392b;--gold:#b8923a;--green:#3a7d44;
+    --shadow:rgba(40,35,20,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Zen Kaku Gothic New',sans-serif;background:var(--paper);color:var(--ink);
+    background-image:linear-gradient(var(--line) .5px,transparent .5px),linear-gradient(90deg,var(--line) .5px,transparent .5px);
+    background-size:24px 24px;background-position:-1px -1px;min-height:100vh;padding:22px 14px 80px;
+  }
+  .wrap{max-width:780px;margin:0 auto;}
+  header{text-align:center;margin-bottom:22px;}
+  header .stamp{display:inline-block;border:2.5px solid var(--red);color:var(--red);
+    font-family:'Bebas Neue';letter-spacing:3px;padding:2px 12px;transform:rotate(-4deg);
+    font-size:12px;margin-bottom:10px;opacity:.85;}
+  header h1{font-weight:900;font-size:28px;letter-spacing:2px;line-height:1.2;}
+  header h1 .accent{color:var(--blue);}
+  header p.sub{font-size:12px;color:#7a7261;margin-top:6px;letter-spacing:1px;}
+
+  .task-bar{background:#fbfaf5;border:1.5px solid var(--line);border-radius:4px;padding:12px 14px;margin-bottom:14px;}
+  .task-bar label{font-size:11px;color:#998f78;letter-spacing:1px;display:block;margin-bottom:6px;}
+  .task-bar select{width:100%;padding:9px;border:1.5px solid var(--line);border-radius:3px;
+    font-family:'Zen Kaku Gothic New';font-size:14px;font-weight:700;background:#fff;color:var(--ink);}
+
+  .steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:18px;}
+  .step-btn{background:var(--paper2);border:1.5px solid var(--line);border-radius:3px;
+    padding:10px 3px;cursor:pointer;text-align:center;transition:all .15s;}
+  .step-btn .no{font-family:'Bebas Neue';font-size:18px;line-height:1;color:var(--gold);}
+  .step-btn .nm{font-size:10px;font-weight:700;margin-top:3px;line-height:1.2;}
+  .step-btn .best{font-size:9px;color:#998f78;font-family:'Bebas Neue';margin-top:2px;}
+  .step-btn:hover{transform:translateY(-2px);box-shadow:0 3px 8px var(--shadow);}
+  .step-btn.active{background:var(--blue);border-color:var(--blue);}
+  .step-btn.active .no{color:#fff;}.step-btn.active .nm{color:#fff;}.step-btn.active .best{color:var(--blue-soft);}
+
+  .card{background:#fbfaf5;border:1.5px solid var(--line);border-radius:4px;
+    box-shadow:0 6px 22px var(--shadow);padding:22px 20px;margin-bottom:18px;}
+  .card .mode-title{font-weight:900;font-size:19px;display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+  .card .mode-desc{font-size:12.5px;color:#7a7261;line-height:1.6;margin-bottom:14px;}
+
+  .lap-row{display:flex;gap:8px;margin-bottom:14px;}
+  .lap-pick{flex:1;text-align:center;padding:7px;border:1.5px solid var(--line);border-radius:3px;
+    cursor:pointer;font-size:12px;background:#fff;transition:all .12s;}
+  .lap-pick.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+  .lap-pick .lt{font-family:'Bebas Neue';font-size:15px;display:block;}
+
+  .memo{background:#fdfbf3;border-left:3px solid var(--gold);padding:10px 12px;margin-bottom:14px;border-radius:0 3px 3px 0;}
+  .memo .mh{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:1px;margin-bottom:4px;}
+  .memo .mb{font-size:12.5px;line-height:1.65;color:#5a5344;}
+
+  .checklist{list-style:none;border-top:1px dashed var(--line);margin-bottom:16px;}
+  .checklist li{border-bottom:1px dashed var(--line);padding:8px 4px;font-size:13px;
+    display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none;}
+  .checklist li .box{width:17px;height:17px;border:1.5px solid var(--blue);border-radius:2px;
+    flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;}
+  .checklist li.done .box{background:var(--blue);}
+  .checklist li.done .txt{text-decoration:line-through;color:#b0a892;}
+  .checklist li .num{font-family:'Bebas Neue';color:var(--gold);width:18px;font-size:14px;}
+
+  .timer-area{text-align:center;margin:6px 0 16px;}
+  .timer{font-family:'Bebas Neue';font-size:70px;line-height:1;letter-spacing:2px;}
+  .timer.running{color:var(--blue);}.timer.over{color:var(--red);}
+  .target-row{font-size:12px;color:#7a7261;margin-top:2px;letter-spacing:1px;}
+  .target-row .diff{font-weight:700;font-family:'Bebas Neue';font-size:15px;}
+  .diff.under{color:var(--green);}.diff.over{color:var(--red);}
+
+  .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  button.btn{font-family:'Zen Kaku Gothic New';font-weight:700;border:none;border-radius:3px;
+    padding:11px 24px;font-size:15px;cursor:pointer;transition:all .15s;letter-spacing:1px;}
+  .btn-go{background:var(--blue);color:#fff;}.btn-go:hover{background:#243d70;}
+  .btn-pause{background:var(--gold);color:#fff;}.btn-pause:hover{background:#9a7a2f;}
+  .btn-stop{background:var(--red);color:#fff;}.btn-stop:hover{background:#9c2e22;}
+  .btn-reset{background:transparent;border:1.5px solid var(--line)!important;color:#7a7261;}
+  .btn-reset:hover{background:var(--paper2);}
+  .btn:disabled{opacity:.35;cursor:not-allowed;}
+
+  .records h2{font-size:15px;font-weight:900;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .records h2::before{content:'';width:4px;height:15px;background:var(--red);display:inline-block;}
+  .stat-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .stat{flex:1;min-width:78px;background:#fbfaf5;border:1.5px solid var(--line);border-radius:4px;padding:10px;text-align:center;}
+  .stat .label{font-size:9px;color:#998f78;letter-spacing:1px;}
+  .stat .val{font-family:'Bebas Neue';font-size:27px;line-height:1.1;color:var(--blue);}
+  .stat.best .val{color:var(--gold);}
+  .stat .unit{font-size:10px;color:#998f78;}
+  .chart-box{background:#fbfaf5;border:1.5px solid var(--line);border-radius:4px;padding:14px;margin-bottom:16px;}
+  .chart-box .ct{font-size:11px;color:#998f78;letter-spacing:1px;margin-bottom:6px;}
+  svg.chart{width:100%;height:150px;display:block;}
+  .log{list-style:none;max-height:200px;overflow-y:auto;}
+  .log li{display:flex;justify-content:space-between;align-items:center;padding:7px 4px;border-bottom:1px dashed var(--line);font-size:13px;}
+  .log li .when{color:#998f78;font-size:11px;}
+  .log li .tm{font-family:'Bebas Neue';font-size:16px;}
+  .log li .pb{color:var(--gold);font-size:11px;font-weight:700;}
+  .empty{text-align:center;color:#b0a892;font-size:13px;padding:20px;}
+  .clear-btn{background:transparent;border:1px solid var(--line);color:#b0a892;font-size:11px;padding:5px 11px;border-radius:3px;cursor:pointer;float:right;}
+  .clear-btn:hover{color:var(--red);border-color:var(--red);}
+
+  .full-summary{background:var(--blue);color:#fff;border-radius:4px;padding:14px 16px;margin-bottom:18px;text-align:center;}
+  .full-summary .fl{font-size:11px;letter-spacing:1px;opacity:.85;}
+  .full-summary .fv{font-family:'Bebas Neue';font-size:34px;line-height:1.1;}
+  .full-summary .fsub{font-size:11px;opacity:.85;margin-top:2px;}
+
+  @media(max-width:560px){
+    .steps{grid-template-columns:repeat(3,1fr);}
+    .timer{font-size:58px;}header h1{font-size:23px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="stamp">DRAWING TIME ATTACK</span>
+    <h1>製図<span class="accent">タイム</span>トレーナー</h1>
+    <p class="sub">一級建築士 設計製図 ／ TAC作図タイムトライアル準拠（全6STEP・目標2時間）</p>
+  </header>
+
+  <div class="task-bar">
+    <label>練習する課題（解答例）を選ぶ</label>
+    <select id="taskSel"></select>
+  </div>
+
+  <div class="full-summary">
+    <div class="fl">この課題のSTEP1〜5 自己ベスト合計</div>
+    <div class="fv" id="fullBest">--:--</div>
+    <div class="fsub" id="fullTarget"></div>
+  </div>
+
+  <div class="steps" id="steps"></div>
+
+  <div class="card">
+    <div class="mode-title" id="mTitle"></div>
+    <div class="mode-desc" id="mDesc"></div>
+
+    <div class="lap-row">
+      <div class="lap-pick on" id="lap1">実習1回目<span class="lt" id="lap1t"></span></div>
+      <div class="lap-pick" id="lap2">2回目(本番ペース)<span class="lt" id="lap2t"></span></div>
+    </div>
+
+    <div class="memo">
+      <div class="mh">▼ この課題の攻略メモ（このSTEP）</div>
+      <div class="mb" id="memo"></div>
+    </div>
+
+    <ul class="checklist" id="checklist"></ul>
+
+    <div class="timer-area">
+      <div class="timer" id="timer">00:00</div>
+      <div class="target-row">目標 <span id="tgtDisp">--:--</span> ／ 差分 <span class="diff" id="diff">--</span></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-go" id="goBtn">スタート</button>
+      <button class="btn btn-pause" id="pauseBtn" disabled>一時停止</button>
+      <button class="btn btn-stop" id="stopBtn" disabled>記録する</button>
+      <button class="btn btn-reset" id="resetBtn">リセット</button>
+    </div>
+  </div>
+
+  <div class="records">
+    <h2>記録（課題×STEP×回ごと）<button class="clear-btn" id="clearBtn">この記録を消す</button></h2>
+    <div class="stat-row">
+      <div class="stat best"><div class="label">自己ベスト</div><div class="val" id="sBest">--</div><div class="unit">PB</div></div>
+      <div class="stat"><div class="label">直近</div><div class="val" id="sLast">--</div><div class="unit">LAST</div></div>
+      <div class="stat"><div class="label">平均5</div><div class="val" id="sAvg">--</div><div class="unit">AVG</div></div>
+      <div class="stat"><div class="label">回数</div><div class="val" id="sCount">0</div><div class="unit">RUNS</div></div>
+    </div>
+    <div class="chart-box">
+      <div class="ct">成長グラフ（下ほど速い・朱点線＝目標）</div>
+      <svg class="chart" id="chart" viewBox="0 0 600 150" preserveAspectRatio="none"></svg>
+    </div>
+    <ul class="log" id="log"></ul>
+  </div>
+</div>
+
+<script>
+const STEPS=[
+  {id:1,nm:'通り心・寸法線・柱',tgt:[10,15,10],
+   steps:['あき寸法・スパンを三スケで点打ち','通り心：横線まとめて→縦線まとめて','寸法線は長い線=定規/短い線=フリーハンド','PC梁支持柱(4mm角)を先に、無柱部に×','一般柱(3.5mm角)を一気に打つ']},
+  {id:2,nm:'壁・開口の下書き',tgt:[15,20,15],
+   steps:['内壁の下書き(通り心)をフリーハンドで薄く','出入口のセンターと両脇の止め位置','窓(ガラス)の方立を描く','壁のない室(コーナー)の範囲も描く']},
+  {id:3,nm:'壁・開口の仕上げ',tgt:[15,20,15],
+   steps:['横線まとめて→縦線まとめて(太線)','壁厚は1.2mmを目測で','窓にガラス(太線)','吹抜けの手すり・防火シャッター','屋上庭園のパラペット']},
+  {id:4,nm:'吹抜け階段EV庇延焼',tgt:[10,15,10],
+   steps:['吹抜けの範囲を×印','階段は10cm定規で効率化','EVかごはテンプレート(利用者8/管理7mm角)','庇・上部庇・風除室上部','延焼ラインを破線で図示']},
+  {id:5,nm:'断面図',tgt:[10,15,10],
+   steps:['切断位置は立体構成が分かる位置','3階平面の通り心を下ろすと速い','階高・天井高・梁寸法は暗記前提','基礎・梁・スラブの断面','高さ・室名の記入']},
+  {id:6,nm:'残りの仕上げ',tgt:[60,60,60],
+   steps:['什器(便器・流しはフリーハンド練習)','書架は奥行500(250×2列)','植栽・駐車場(目地)・歩道切開き','室名・面積・天井高の文字','寸法値の記入','最終チェック(延焼/防/特/敷地内通路)']},
+];
+
+const TASKS=[
+  {id:'k1',name:'課題1 コミュニティセンター',label:'基準課題',
+   memo:['スパン7m基準。あき寸法は道路斜線から西側4m必要。集会室まわりのPC梁支持柱(800=4mm角)を先に。',
+   '集会室14m無柱はPC梁。1階に空調機械室約100㎡・電気室約60㎡・ポンプ室約15㎡。レストランに厨房・更衣室。',
+   '外壁を先にまとめて。吹抜けの手すり、屋上庭園のパラペット。可動間仕切りは点線。',
+   '3層吹抜けは竪穴区画→各階に防火シャッター(SS)。延焼ラインは建物にかからなくても必ず図示。',
+   '断面は集会室を含む位置で。集会室の階高6.5マス、一般室4マス。塔屋・屋上設備スペースを点線で。',
+   'PS=水回り直下。席数指定の室に什器。書架奥行500。歩行者目地あり/車路目地なし。建築面積3,381㎡。']},
+  {id:'k3',name:'課題3 コミュニティセンター(実践)',label:'標準',
+   memo:['課題1・2の実践。スパン7m基準。柱→無柱×→一般柱の順を体で覚える。',
+   '多目的ホール等の大空間配置を先に固める。設備諸室は1階にまとめる。',
+   '外壁まとめ描き→内壁。大空間まわりの壁・開口を丁寧に。',
+   '吹抜け・延焼・防火設備をセットで。階段は利用者用/管理用の2系統。',
+   '大空間を含む切断位置。階高の違い(大空間が高い)を断面に反映。',
+   '地域特産物コーナー等の什器、創作アトリエの作業机。室名・面積をまとめて記入。']},
+  {id:'k4a',name:'課題4A 地域図書館',label:'標準(検討済)',
+   memo:['7m基準。一般開架600㎡は3階に置く方針。集会室同様PC梁・無柱を先に。床面積合計3,000〜3,400に収める(各階1,000〜1,130)。',
+   '階の振分け：1階=児童開架400(指定)+設備3室155(指定)+カフェ+荷解き配本、2階=閉架書庫+談話+調整室と屋上庭園150、3階=一般開架600+学習系。図書作業室は開架の全階。',
+   '3階一般開架の外壁・大開口。閉架書庫(2階)はRC壁。天井高3.2m以上。',
+   '吹抜け・延焼。延焼は公園側除き図示。階段は一般開架の両端に振り重複距離を短く。',
+   '一般開架を含む南北断面(指定)。3階の階高は天井3.2m+梁で高め。道路斜線・北側斜線の適合を記入。',
+   '搬入=荷解き(1階)→サービス用EV→各階図書作業室→開架。利用者用EVと分離。東6m道路に約2mあき。書架奥行500。建築面積上限1,225㎡。']},
+  {id:'k4b',name:'課題4B 図書館',label:'標準',
+   memo:['4Aの別パターン。43m幅スパン。開架の大空間をPC梁で。',
+   '一般開架A/B、閉架書庫、ワークルーム。設備は1階。',
+   '広い開架の壁・ガラス面を先に。',
+   '吹抜け・延焼・防火設備。階段2系統。',
+   '高天井の開架を含む切断位置。',
+   '書架奥行500、AVブース。重複距離27m前後。建築面積1,039㎡。']},
+  {id:'k5a',name:'課題5A 子育て支援',label:'標準',
+   memo:['7m基準。保育室を南面に並べる配置。柱割りは素直に7m。',
+   '保育室(2〜5歳)42㎡前後、乳児室、ほふく室。屋外遊戯場を南に。',
+   '保育室の連続する壁・開口。水回り(沐浴・調理)を固める。',
+   '吹抜け・延焼。子ども動線とスタッフ動線の分離。',
+   'プレイルーム等の高天井(CH7m)を含む切断。',
+   '保育什器、調理室。屋上テラス。建築面積1,029㎡。']},
+  {id:'k5b',name:'課題5B 子育て支援',label:'標準',
+   memo:['5Aの別パターン。6m基準スパン。保育室を並べる。',
+   '保育室(2〜5歳)48㎡、乳児室、ほふく室24㎡。育児相談室。',
+   '保育室の壁・開口をまとめて。可動間仕切りは点線。',
+   '吹抜け・延焼。屋上庭園あり。',
+   '遊戯室の高天井(CH6.6m)を含む切断。',
+   '保育什器・園庭の遊具。RADS(還気)。建築面積1,015㎡。']},
+  {id:'k6',name:'課題6 子育て支援',label:'標準',
+   memo:['7m基準。多目的ホール(大空間)が核。PC梁・無柱を先に。',
+   '多目的ホール196㎡、育児相談室、セミナー室。設備1階。',
+   '多目的ホールの外壁・開口を大きく。',
+   '吹抜け・延焼。バリアフリートイレを各階。',
+   '多目的ホールの高天井(CH7m)を含む切断。辺長比1.0。',
+   '体験調理什器、セミナー室の机。建築面積1,122㎡。']},
+  {id:'k7b',name:'課題7B スポーツ施設(プール)',label:'応用',
+   memo:['7m基準。プール室が超大空間→PC梁・無柱を最優先で固める。',
+   'プール室420㎡前後CH7m、多目的スポーツ室210㎡、更衣室。',
+   'プール室の壁・大開口。水回り(更衣・シャワー)を集約。',
+   '吹抜け・延焼。プールは防水のためスラブ下げ。',
+   'プール室の高天井を含む切断。マット基礎の表現。',
+   'プール什器、トレーニング機器、ロッカー。建築面積1,265㎡。']},
+  {id:'k8a',name:'課題8A 事務所ビル(基準階)',label:'後半',
+   memo:['基準階型。基準階を1枚描いて繰り返す発想。7m基準。',
+   '貸事務室A/B、執務スペース、会議室。基準階の合計床面積に注意。',
+   '基準階の整形プランを正確に。コア(EV・階段・トイレ)をまとめる。',
+   '延焼・防火。基準階有効率77%前後を確認。',
+   '基準階を貫く切断。階高2.8m前後。',
+   '事務什器、会議室の机。建築面積990㎡。基準階有効率の計算式。']},
+  {id:'k9',name:'課題9 事務所ビル(基準階)',label:'後半',
+   memo:['基準階型。42m×20m級。基準階を5層繰り返す。',
+   '貸事務室A/B各322㎡、シェアオフィス、レストラン(1階)。',
+   '基準階コアと貸室の壁。PC梁あり。',
+   '延焼・防火。重複距離26m前後。',
+   '基準階を貫く切断。階高4.0/4.6m。',
+   '事務什器、レストラン厨房。建築面積847㎡。基準階有効率76.6%。']},
+  {id:'h28',name:'H28本試験 子ども・子育て',label:'本試験',
+   memo:['本試験標準解答。6m基準。公園に面した配置。',
+   'プレイルーム(大空間)、保育室、児童クラブ。設備諸室を1階に。',
+   '大空間の外壁・開口。保育室の連続壁。',
+   '吹抜け・延焼。プレイルーム上部の吹抜け。',
+   'プレイルームの高天井を含む切断。',
+   '保育什器・遊具・屋上広場。建築面積1,036㎡前後。']},
+  {id:'h30',name:'H30本試験 スポーツ施設(プール)',label:'本試験',
+   memo:['本試験標準解答。7m基準。流水プール室が超大空間。PC梁を最優先。',
+   '流水プール室411㎡、多目的スポーツ室、コンセプトルーム。',
+   'プール室の大開口・水平ルーバー。更衣・シャワー集約。',
+   '吹抜け・延焼。プール防水でスラブ下げ。トップライト。',
+   'プール室の高天井を含む切断。マット基礎。',
+   'プール什器・ボルダリングウォール等。建築面積1,148㎡前後。']},
+  {id:'r4',name:'R4本試験 事務所ビル(基準階)',label:'本試験',
+   memo:['本試験標準解答。基準階型。近隣商業地域・道路斜線勾配1.5。',
+   '貸事務室、シェアオフィス、レストラン(1階)、屋上庭園。',
+   '基準階の整形プラン。最小後退距離を正確に。',
+   '延焼・防火。準防火地域。重複距離26〜27m。',
+   '基準階を貫く南北断面。階高4.0/4.6m。',
+   '事務什器、レストラン厨房、屋外テラス。建築面積884〜1,015㎡。']},
+  {id:'r5',name:'R5本試験 図書館',label:'本試験',
+   memo:['本試験標準解答。8m基準の大スパン。開架の大空間。',
+   '一般開架スペース、児童開架、企画展示スペース。設備1階。',
+   '広い開架の外壁・開口。閉架書庫RC。',
+   '吹抜け・延焼。トップライト。',
+   '開架の高天井を含む切断。',
+   '書架奥行500、対面朗読室、子ども用トイレ。建築面積1,098〜1,128㎡。']},
+];
+
+const KEY='seizu_trainer_v2';
+let store=load();
+let curTask=TASKS[0].id, curStep=1, curLap=0;
+let t0=0,raf=null,elapsed=0,running=false,paused=false;
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}}
+function save(){localStorage.setItem(KEY,JSON.stringify(store));}
+function recKey(t,s,l){return t+':s'+s+':l'+l;}
+function getRuns(t,s,l){const k=recKey(t,s,l);if(!store[k])store[k]=[];return store[k];}
+function fmt(s){const m=Math.floor(s/60),sec=Math.floor(s%60);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');}
+function stepObj(id){return STEPS.find(s=>s.id===id);}
+function taskObj(id){return TASKS.find(t=>t.id===id);}
+function tgtSecFor(step,lap){const s=stepObj(step);if(step===6)return s.tgt[0]*60;return (lap===0?s.tgt[1]:s.tgt[2])*60;}
+
+function renderTaskSel(){
+  const sel=document.getElementById('taskSel');sel.innerHTML='';
+  TASKS.forEach(t=>{const o=document.createElement('option');o.value=t.id;
+    o.textContent=t.name+'  ['+t.label+']';if(t.id===curTask)o.selected=true;sel.appendChild(o);});
+  sel.onchange=()=>{if(running)stopTimer(false);curTask=sel.value;refresh();};
+}
+function renderSteps(){
+  const c=document.getElementById('steps');c.innerHTML='';
+  STEPS.forEach(s=>{
+    const runs=getRuns(curTask,s.id,curLap);
+    const best=runs.length?Math.min(...runs.map(r=>r.t)):null;
+    const el=document.createElement('div');el.className='step-btn'+(s.id===curStep?' active':'');
+    el.innerHTML=`<div class="no">${s.id}</div><div class="nm">${s.nm}</div><div class="best">${best!==null?fmt(best):'—'}</div>`;
+    el.onclick=()=>{if(running)stopTimer(false);curStep=s.id;refresh();};c.appendChild(el);
+  });
+}
+function refresh(){
+  const s=stepObj(curStep),t=taskObj(curTask);
+  document.getElementById('lap1t').textContent=fmt(tgtSecFor(curStep,0));
+  document.getElementById('lap2t').textContent=fmt(tgtSecFor(curStep,1));
+  document.getElementById('lap1').classList.toggle('on',curLap===0);
+  document.getElementById('lap2').classList.toggle('on',curLap===1);
+  document.getElementById('lap2').style.display=curStep===6?'none':'';
+  if(curStep===6){curLap=0;document.getElementById('lap1').classList.add('on');}
+  document.getElementById('mTitle').textContent='STEP'+curStep+' '+s.nm;
+  document.getElementById('mDesc').textContent='目標 '+fmt(tgtSecFor(curStep,curLap))+'（'+(curStep===6?'仕上げ':curLap===0?'1回目':'2回目・本番ペース')+'）';
+  document.getElementById('memo').textContent=t.memo[curStep-1];
+  const cl=document.getElementById('checklist');cl.innerHTML='';
+  s.steps.forEach((txt,i)=>{const li=document.createElement('li');
+    li.innerHTML=`<span class="num">${i+1}</span><span class="box"></span><span class="txt">${txt}</span>`;
+    li.onclick=()=>li.classList.toggle('done');cl.appendChild(li);});
+  resetTimer();renderTaskSel();renderSteps();renderRecords();updateFullSummary();updateTargetDisp();
+}
+function updateTargetDisp(){document.getElementById('tgtDisp').textContent=fmt(tgtSecFor(curStep,curLap));updateDiff();}
+function updateDiff(){const el=document.getElementById('diff');
+  if(elapsed===0){el.textContent='--';el.className='diff';return;}
+  const d=elapsed-tgtSecFor(curStep,curLap);el.textContent=(d<=0?'-':'+')+fmt(Math.abs(d));el.className='diff '+(d<=0?'under':'over');}
+function tick(){elapsed=(performance.now()-t0)/1000;const tm=document.getElementById('timer');
+  tm.textContent=fmt(elapsed);tm.className='timer running'+(elapsed>tgtSecFor(curStep,curLap)?' over':'');updateDiff();raf=requestAnimationFrame(tick);}
+function startTimer(){running=true;paused=false;t0=performance.now()-elapsed*1000;
+  document.getElementById('goBtn').disabled=true;document.getElementById('pauseBtn').disabled=false;
+  document.getElementById('pauseBtn').textContent='一時停止';document.getElementById('stopBtn').disabled=false;raf=requestAnimationFrame(tick);}
+function pauseTimer(){
+  if(!running)return;
+  if(!paused){
+    paused=true;cancelAnimationFrame(raf);
+    document.getElementById('pauseBtn').textContent='再開';
+    document.getElementById('timer').className='timer';
+  }else{
+    paused=false;t0=performance.now()-elapsed*1000;
+    document.getElementById('pauseBtn').textContent='一時停止';
+    raf=requestAnimationFrame(tick);
+  }
+}
+function stopTimer(record){running=false;paused=false;cancelAnimationFrame(raf);
+  document.getElementById('goBtn').disabled=false;document.getElementById('pauseBtn').disabled=true;
+  document.getElementById('pauseBtn').textContent='一時停止';document.getElementById('stopBtn').disabled=true;document.getElementById('timer').className='timer';
+  if(record&&elapsed>0){const runs=getRuns(curTask,curStep,curLap);
+    const prev=runs.length?Math.min(...runs.map(r=>r.t)):Infinity;const isPB=elapsed<prev;
+    runs.push({t:elapsed,date:Date.now(),pb:isPB});save();renderSteps();renderRecords();updateFullSummary();if(isPB)flashPB();}}
+function resetTimer(){running=false;paused=false;cancelAnimationFrame(raf);elapsed=0;
+  document.getElementById('timer').textContent='00:00';document.getElementById('timer').className='timer';
+  document.getElementById('goBtn').disabled=false;document.getElementById('pauseBtn').disabled=true;
+  document.getElementById('pauseBtn').textContent='一時停止';document.getElementById('stopBtn').disabled=true;updateDiff();
+  document.querySelectorAll('#checklist li').forEach(li=>li.classList.remove('done'));}
+function flashPB(){const tm=document.getElementById('timer');let n=0;
+  const iv=setInterval(()=>{tm.style.color=n%2?'var(--gold)':'var(--blue)';n++;if(n>5){clearInterval(iv);tm.style.color='';}},120);}
+function renderRecords(){
+  const runs=getRuns(curTask,curStep,curLap);
+  const best=runs.length?Math.min(...runs.map(r=>r.t)):null;
+  const last=runs.length?runs[runs.length-1].t:null;
+  const recent=runs.slice(-5);const avg=recent.length?recent.reduce((a,r)=>a+r.t,0)/recent.length:null;
+  document.getElementById('sBest').textContent=best!==null?fmt(best):'--';
+  document.getElementById('sLast').textContent=last!==null?fmt(last):'--';
+  document.getElementById('sAvg').textContent=avg!==null?fmt(avg):'--';
+  document.getElementById('sCount').textContent=runs.length;
+  const log=document.getElementById('log');log.innerHTML='';
+  if(!runs.length){log.innerHTML='<div class="empty">まだ記録なし。1回やってみよう。</div>';}
+  else{[...runs].reverse().forEach(r=>{const dt=new Date(r.date);const li=document.createElement('li');
+    li.innerHTML=`<span><span class="tm">${fmt(r.t)}</span> ${r.pb?'<span class="pb">★PB</span>':''}</span>
+      <span class="when">${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}</span>`;log.appendChild(li);});}
+  drawChart(runs);
+}
+function drawChart(runs){const svg=document.getElementById('chart');svg.innerHTML='';const W=600,H=150,pad=12;
+  if(runs.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#b0a892" font-size="13" font-family="Zen Kaku Gothic New">2回以上で推移が出るよ</text>`;return;}
+  const ts=runs.map(r=>r.t);const mn=Math.min(...ts),mx=Math.max(...ts),range=(mx-mn)||1;const tgt=tgtSecFor(curStep,curLap);
+  const x=i=>pad+i*(W-2*pad)/(runs.length-1);const y=t=>pad+(t-mn)/range*(H-2*pad);
+  if(tgt>=mn&&tgt<=mx){const ty=y(tgt);svg.innerHTML+=`<line x1="${pad}" y1="${ty}" x2="${W-pad}" y2="${ty}" stroke="#c0392b" stroke-width="1" stroke-dasharray="4 3" opacity=".6"/><text x="${W-pad}" y="${ty-4}" text-anchor="end" fill="#c0392b" font-size="10" font-family="Bebas Neue">TARGET</text>`;}
+  let path=runs.map((r,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(r.t).toFixed(1)}`).join(' ');
+  svg.innerHTML+=`<path d="${path}" fill="none" stroke="#2e4d8c" stroke-width="2"/>`;
+  runs.forEach((r,i)=>{svg.innerHTML+=`<circle cx="${x(i).toFixed(1)}" cy="${y(r.t).toFixed(1)}" r="${r.pb?4.5:3}" fill="${r.pb?'#b8923a':'#2e4d8c'}"/>`;});
+}
+function updateFullSummary(){
+  let total=0,ok=true;
+  for(let st=1;st<=5;st++){let best=null;
+    [1,0].forEach(lap=>{const runs=getRuns(curTask,st,lap);if(runs.length){const b=Math.min(...runs.map(r=>r.t));if(best===null)best=b;}});
+    if(best===null)ok=false;else total+=best;}
+  document.getElementById('fullBest').textContent=ok?fmt(total):'--:--';
+  document.getElementById('fullTarget').textContent='目標 STEP1〜5で55分前後 ／ STEP6含め完成2時間';
+}
+document.getElementById('goBtn').onclick=startTimer;
+document.getElementById('pauseBtn').onclick=pauseTimer;
+document.getElementById('stopBtn').onclick=()=>stopTimer(true);
+document.getElementById('resetBtn').onclick=resetTimer;
+document.getElementById('lap1').onclick=()=>{if(running)stopTimer(false);curLap=0;refresh();};
+document.getElementById('lap2').onclick=()=>{if(running)stopTimer(false);curLap=1;refresh();};
+document.getElementById('clearBtn').onclick=()=>{if(confirm('この課題×STEP×回の記録を消す？')){store[recKey(curTask,curStep,curLap)]=[];save();renderSteps();renderRecords();updateFullSummary();}};
+renderTaskSel();refresh();
+</script>
+</body>
+</html>

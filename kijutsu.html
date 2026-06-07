@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="記述練習">
+<meta name="theme-color" content="#c8601a">
+<title>製図記述トレーナー</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Bebas+Neue&display=swap');
+  :root{
+    --ink:#1a1a17;--paper:#f4f1e9;--paper2:#ebe6d8;--line:#c9bfa6;
+    --orange:#c8601a;--orange-soft:#f6e3d2;--orange-deep:#9e4711;
+    --red:#c0392b;--gold:#b8923a;--green:#3a7d44;
+    --shadow:rgba(40,35,20,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:'Zen Kaku Gothic New',sans-serif;background:var(--paper);color:var(--ink);
+    background-image:linear-gradient(var(--line) .5px,transparent .5px),linear-gradient(90deg,var(--line) .5px,transparent .5px);
+    background-size:24px 24px;background-position:-1px -1px;min-height:100vh;padding:22px 14px 80px;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:780px;margin:0 auto;}
+  header{text-align:center;margin-bottom:22px;}
+  header .stamp{display:inline-block;border:2.5px solid var(--red);color:var(--red);
+    font-family:'Bebas Neue';letter-spacing:3px;padding:2px 12px;transform:rotate(-4deg);
+    font-size:12px;margin-bottom:10px;opacity:.85;}
+  header h1{font-weight:900;font-size:28px;letter-spacing:2px;line-height:1.2;}
+  header h1 .accent{color:var(--orange);}
+  header p.sub{font-size:12px;color:#7a7261;margin-top:6px;letter-spacing:1px;}
+
+  /* タブ */
+  .tabs{display:flex;gap:6px;margin-bottom:18px;}
+  .tab{flex:1;background:var(--paper2);border:1.5px solid var(--line);border-radius:3px;
+    padding:10px 4px;cursor:pointer;text-align:center;font-size:12.5px;font-weight:700;color:#7a7261;
+    font-family:'Zen Kaku Gothic New';transition:all .15s;}
+  .tab.on{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .sec{display:none;}.sec.on{display:block;}
+
+  .task-bar{background:#fbfaf5;border:1.5px solid var(--line);border-radius:4px;padding:12px 14px;margin-bottom:14px;}
+  .task-bar label{font-size:11px;color:#998f78;letter-spacing:1px;display:block;margin-bottom:6px;}
+
+  /* カテゴリグリッド */
+  .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:18px;}
+  .cat-btn{background:var(--paper2);border:1.5px solid var(--line);border-radius:3px;
+    padding:11px 4px;cursor:pointer;text-align:center;transition:all .15s;}
+  .cat-btn .ic{font-size:20px;line-height:1;}
+  .cat-btn .nm{font-size:10.5px;font-weight:700;margin-top:4px;line-height:1.25;}
+  .cat-btn .ct{font-size:9px;color:#998f78;font-family:'Bebas Neue';margin-top:2px;}
+  .cat-btn:hover{transform:translateY(-2px);box-shadow:0 3px 8px var(--shadow);}
+  .cat-btn.active{background:var(--orange);border-color:var(--orange);}
+  .cat-btn.active .nm{color:#fff;}.cat-btn.active .ct{color:var(--orange-soft);}
+
+  .card{background:#fbfaf5;border:1.5px solid var(--line);border-radius:4px;
+    box-shadow:0 6px 22px var(--shadow);padding:22px 20px;margin-bottom:18px;}
+  .card .mode-title{font-weight:900;font-size:18px;display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+  .card .mode-desc{font-size:12.5px;color:#7a7261;line-height:1.6;margin-bottom:14px;}
+
+  .badges{margin-bottom:10px;}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;margin-right:5px;}
+  .b-orange{background:var(--orange-soft);color:var(--orange-deep);}
+  .b-line{background:#fff;border:1.5px solid var(--line);color:#7a7261;}
+
+  .qbox{background:#fdfbf3;border-left:3px solid var(--orange);padding:12px 14px;margin-bottom:14px;border-radius:0 3px 3px 0;}
+  .qbox .qh{font-size:11px;color:var(--orange);font-weight:700;letter-spacing:1px;margin-bottom:5px;}
+  .qbox .qb{font-size:14.5px;line-height:1.7;font-weight:500;}
+
+  .memo{background:#fdfbf3;border-left:3px solid var(--gold);padding:10px 12px;margin-bottom:14px;border-radius:0 3px 3px 0;display:none;}
+  .memo .mh{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:1px;margin-bottom:4px;}
+  .memo .mb{font-size:12.5px;line-height:1.65;color:#5a5344;}
+
+  .struct-guide{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:#7a7261;}
+  .st-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:3px;font-weight:700;}
+  .t-obj{background:#FFF4A8;color:#3a3000;}.t-aim{background:#A9D0F5;color:#06335f;}.t-act{background:#F8C8DC;color:#5e0830;}
+
+  label.fld{font-size:11px;color:#998f78;letter-spacing:1px;display:block;margin-bottom:6px;}
+  textarea{width:100%;min-height:130px;padding:11px;border:1.5px solid var(--line);border-radius:3px;
+    font-family:'Zen Kaku Gothic New';font-size:15px;line-height:1.85;background:#fff;color:var(--ink);resize:vertical;-webkit-appearance:none;}
+  textarea:focus{outline:none;border-color:var(--orange);}
+  .char-info{display:flex;justify-content:space-between;font-size:11px;color:#998f78;margin-top:5px;}
+  .cbar{height:4px;background:var(--paper2);border-radius:2px;margin-top:5px;overflow:hidden;}
+  .cfill{height:100%;border-radius:2px;transition:width .3s,background .3s;}
+
+  .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;}
+  button.btn{font-family:'Zen Kaku Gothic New';font-weight:700;border:none;border-radius:3px;
+    padding:11px 24px;font-size:15px;cursor:pointer;transition:all .15s;letter-spacing:1px;}
+  .btn-go{background:var(--orange);color:#fff;}.btn-go:hover{background:var(--orange-deep);}
+  .btn-line{background:transparent;border:1.5px solid var(--line)!important;color:#7a7261;}
+  .btn-line:hover{background:var(--paper2);}
+  .btn-sm{padding:8px 16px;font-size:13px;}
+
+  /* 採点結果 */
+  .score-big{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:4px;margin-bottom:16px;color:#fff;}
+  .score-big .lt{font-family:'Bebas Neue';font-size:46px;line-height:1;}
+  .score-big .lb{font-size:16px;font-weight:900;}
+  .score-big .sub{font-size:11px;opacity:.9;font-family:'Bebas Neue';letter-spacing:1px;margin-top:2px;}
+
+  .rubric{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+  .ri{background:#fbfaf5;border:1.5px solid var(--line);border-radius:4px;padding:10px 11px;}
+  .ri-t{font-size:10.5px;color:#998f78;letter-spacing:.5px;margin-bottom:3px;}
+  .ri-s{font-size:15px;letter-spacing:1px;color:var(--gold);}
+  .ri-n{font-size:11px;color:#7a7261;margin-top:3px;line-height:1.45;}
+
+  .kw-wrap{margin-bottom:14px;}
+  .kw-t{display:inline-block;font-size:11px;padding:3px 9px;border-radius:3px;margin:2px 3px 0 0;font-weight:700;}
+  .kw-f{background:#e3f1e5;color:#2d6e38;}.kw-m{background:#fae3e0;color:#a13325;}
+
+  .fb-box{padding:10px 13px;margin-bottom:8px;border-radius:0 3px 3px 0;font-size:13px;line-height:1.75;}
+  .fb-good{border-left:3px solid var(--green);background:#eef6ef;color:#2d5e35;}
+  .fb-imp{border-left:3px solid var(--gold);background:#fdf8ee;color:#7a5e1a;}
+
+  .marker-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;}
+  .ml{display:flex;align-items:center;gap:5px;}
+  .ml-dot{width:12px;height:12px;border-radius:2px;flex-shrink:0;}
+  .marker-box{font-size:14px;line-height:2.5;padding:13px;border:1.5px solid var(--line);border-radius:4px;background:#fff;margin-bottom:14px;}
+  .m-obj{background:#FFF4A8;border-radius:2px;padding:0 1px;color:#3a3000;}
+  .m-aim{background:#A9D0F5;border-radius:2px;padding:0 1px;color:#06335f;}
+  .m-act{background:#F8C8DC;border-radius:2px;padding:0 1px;color:#5e0830;}
+
+  .model-wrap{display:none;}
+  .model-box{background:var(--orange-soft);border-left:3px solid var(--orange);border-radius:0 3px 3px 0;padding:12px 14px;font-size:13px;line-height:1.85;color:var(--orange-deep);}
+  .model-src{font-size:10px;font-family:'Bebas Neue';letter-spacing:1px;color:#998f78;border:1px solid var(--line);padding:1px 7px;border-radius:3px;}
+
+  /* 履歴 */
+  .records h2{font-size:15px;font-weight:900;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .records h2::before{content:'';width:4px;height:15px;background:var(--orange);display:inline-block;}
+  .stat-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .stat{flex:1;min-width:78px;background:#fbfaf5;border:1.5px solid var(--line);border-radius:4px;padding:10px;text-align:center;}
+  .stat .label{font-size:9px;color:#998f78;letter-spacing:1px;}
+  .stat .val{font-family:'Bebas Neue';font-size:27px;line-height:1.1;color:var(--orange);}
+  .stat .unit{font-size:10px;color:#998f78;}
+  .toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .log{list-style:none;}
+  .log-row{border:1.5px solid var(--line);border-radius:4px;margin-bottom:8px;overflow:hidden;cursor:pointer;background:#fbfaf5;}
+  .log-head{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;}
+  .log-grade{font-family:'Bebas Neue';font-size:22px;line-height:1;width:30px;text-align:center;flex-shrink:0;}
+  .log-q{flex:1;min-width:0;}
+  .log-meta{font-size:10px;color:#998f78;font-family:'Bebas Neue';letter-spacing:.5px;}
+  .log-title{font-size:12.5px;line-height:1.4;margin-top:2px;}
+  .chev{font-size:10px;color:#b0a892;flex-shrink:0;margin-top:4px;transition:transform .2s;}
+  .log-row.open .chev{transform:rotate(180deg);}
+  .log-detail{display:none;padding:0 12px 12px;border-top:1px dashed var(--line);}
+  .log-row.open .log-detail{display:block;}
+  .hs{margin-top:12px;}
+  .hs-l{font-size:10px;color:#998f78;letter-spacing:1px;font-weight:700;margin-bottom:5px;}
+  .empty{text-align:center;color:#b0a892;font-size:13px;padding:24px;}
+  .clear-btn{background:transparent;border:1px solid var(--line);color:#b0a892;font-size:11px;padding:5px 11px;border-radius:3px;cursor:pointer;}
+  .clear-btn:hover{color:var(--red);border-color:var(--red);}
+
+  .howto-row{padding:11px 13px;border-radius:3px;margin-bottom:9px;}
+
+  @media(max-width:560px){
+    .cats{grid-template-columns:repeat(3,1fr);}
+    .rubric{grid-template-columns:1fr 1fr;}
+    header h1{font-size:23px;}
+    .score-big .lt{font-size:38px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="stamp">DRAWING ESSAY DRILL</span>
+    <h1>製図<span class="accent">記述</span>トレーナー</h1>
+    <p class="sub">一級建築士 設計製図 ／ 答案用紙Ⅱ「計画の要点等」 TAC早期課題1〜9準拠</p>
+  </header>
+
+  <div class="tabs">
+    <div class="tab on" onclick="sw('practice')">出題・採点</div>
+    <div class="tab" onclick="sw('select')">カテゴリ</div>
+    <div class="tab" onclick="sw('howto')">書き方</div>
+    <div class="tab" onclick="sw('history')">記録</div>
+  </div>
+
+  <!-- 出題・採点 -->
+  <div id="s-practice" class="sec on">
+    <div class="card">
+      <div class="badges" id="badges"><span class="badge b-line">カテゴリ未選択</span></div>
+      <div class="qbox">
+        <div class="qh">▼ 記述問題</div>
+        <div class="qb" id="qtext">「カテゴリ」タブで出題テーマを選んでください。</div>
+      </div>
+      <div class="memo" id="hintBox">
+        <div class="mh">▼ 記述すべきキーワード</div>
+        <div class="mb" id="hintTxt">—</div>
+      </div>
+      <div class="struct-guide">
+        <span class="st-tag t-obj">対象</span>＋
+        <span class="st-tag t-aim">目的</span>＋
+        <span class="st-tag t-act">実施内容</span>
+        <span style="color:#998f78">を意識して記述</span>
+      </div>
+      <label class="fld">あなたの記述（100〜200字目安）</label>
+      <textarea id="ans" placeholder="ここに記述を入力してください…"></textarea>
+      <div class="char-info"><span id="ccount">0字</span><span>推奨 100〜200字</span></div>
+      <div class="cbar"><div class="cfill" id="cbar" style="width:0%"></div></div>
+      <div class="controls">
+        <button class="btn btn-go" onclick="submit()">採点する</button>
+        <button class="btn btn-line btn-sm" onclick="toggleHint()">ヒント</button>
+        <button class="btn btn-line btn-sm" onclick="sw('select')">別の問題</button>
+      </div>
+    </div>
+
+    <div class="card" id="fbCard" style="display:none">
+      <div class="mode-title">📋 採点結果</div>
+      <div id="scoreArea"></div>
+      <div class="hs-l" style="margin-bottom:8px">評価項目別</div>
+      <div class="rubric" id="rubric"></div>
+      <div class="kw-wrap" id="kwArea"></div>
+      <div id="fbComments"></div>
+      <div class="hs-l" style="margin:14px 0 8px">あなたの記述（TACマーカー色分け）</div>
+      <div class="marker-legend">
+        <div class="ml"><div class="ml-dot" style="background:#FFF4A8;border:1px solid #E6C800"></div><span>対象</span></div>
+        <div class="ml"><div class="ml-dot" style="background:#A9D0F5;border:1px solid #64B5F6"></div><span>目的</span></div>
+        <div class="ml"><div class="ml-dot" style="background:#F8C8DC;border:1px solid #F48FB1"></div><span>実施内容</span></div>
+      </div>
+      <div class="marker-box" id="markerBox"></div>
+      <div class="controls" style="justify-content:flex-start">
+        <button class="btn btn-line btn-sm" onclick="toggleModel()">模範解答を見る</button>
+        <button class="btn btn-line btn-sm" onclick="sw('select')">次の問題へ</button>
+      </div>
+      <div class="model-wrap" id="modelWrap" style="margin-top:14px">
+        <div class="hs-l" style="margin-bottom:6px">解答例 <span class="model-src" id="modelSrc"></span></div>
+        <div class="model-box" id="modelTxt"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- カテゴリ -->
+  <div id="s-select" class="sec">
+    <div class="card">
+      <div class="mode-title">📂 出題カテゴリを選ぶ</div>
+      <div class="mode-desc">課題1〜9の全解答例から出題します。カテゴリを選んで「問題を出す」。</div>
+      <div class="cats" id="cats"></div>
+      <div class="controls" style="justify-content:flex-start">
+        <button class="btn btn-go" onclick="pickQ()">問題を出す</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 書き方 -->
+  <div id="s-howto" class="sec">
+    <div class="card">
+      <div class="mode-title">✍️ 文章構成（TACマーカー基準）</div>
+      <div class="mode-desc">3要素を組み合わせて記述します。目的と実施内容は逆順でも可。</div>
+      <div class="howto-row" style="background:#FFF4A8">
+        <div style="font-size:11px;color:#7A6800;font-weight:700;margin-bottom:2px">対象（黄）</div>
+        <div style="font-size:13px;color:#5A4A00">○○は、　／　○○については、</div>
+      </div>
+      <div class="howto-row" style="background:#A9D0F5">
+        <div style="font-size:11px;color:#0D47A1;font-weight:700;margin-bottom:2px">目的（青）</div>
+        <div style="font-size:13px;color:#0D47A1">○○とするため／○○となるように／○○に配慮して／○○できるように</div>
+      </div>
+      <div class="howto-row" style="background:#F8C8DC">
+        <div style="font-size:11px;color:#880E4F;font-weight:700;margin-bottom:2px">実施内容（ピンク）</div>
+        <div style="font-size:13px;color:#880E4F">○○を採用した。／○○を設けた。／○○を計画した。／○○に配慮した。</div>
+      </div>
+      <div class="hs-l" style="margin:14px 0 8px">例文</div>
+      <div style="background:#fdfbf3;border:1.5px solid var(--line);border-radius:4px;padding:13px;font-size:13px;line-height:2.6">
+        <span class="m-obj">一般開架スペースは、</span><span class="m-aim">閲覧席に安定した自然採光が得られるよう、</span><span class="m-act">北向きに配置した。</span> <span class="m-obj">サービスカウンターは</span><span class="m-act">出入口に面して設け、</span><span class="m-aim">利用者にとってわかりやすい計画と</span><span class="m-act">した。</span>
+      </div>
+      <div class="hs-l" style="margin:14px 0 8px">採点6項目</div>
+      <div style="font-size:13px;line-height:2;color:#5a5344">
+        ① 問いへの回答精度　② 文章構成　③ キーワード網羅<br>④ 具体性　⑤ 読みやすさ　⑥ 図面整合
+      </div>
+    </div>
+  </div>
+
+  <!-- 記録 -->
+  <div id="s-history" class="sec">
+    <div class="records">
+      <h2>練習記録</h2>
+      <div class="stat-row">
+        <div class="stat"><div class="label">累計</div><div class="val" id="stTotal">0</div><div class="unit">RUNS</div></div>
+        <div class="stat"><div class="label">A評価</div><div class="val" id="stA">0</div><div class="unit">RANK A</div></div>
+        <div class="stat"><div class="label">直近平均</div><div class="val" id="stAvg">--</div><div class="unit">AVG</div></div>
+      </div>
+      <div class="toolbar">
+        <button class="clear-btn" onclick="exportData()">バックアップ保存</button>
+        <button class="clear-btn" onclick="document.getElementById('imp').click()">復元</button>
+        <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(event)">
+        <button class="clear-btn" onclick="clearAll()" style="margin-left:auto">全削除</button>
+      </div>
+      <ul class="log" id="log"><li class="empty">まだ記録なし。1問やってみよう。</li></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB=[
+  {cat:'配置計画',icon:'📍',src:'課題1',q:'周辺環境を踏まえた建築物の配置計画・アプローチ計画について考慮したこと',hint:'公園眺望を取り込む方向・利用者と管理者アプローチの分離・駐車場の歩行者安全',keywords:['眺望','アプローチ','分離','道路境界','セットバック','歩行者','駐車場'],model:'主要な室は北側に向けた配置とすることで利用者の主要な室に公園の眺望を取り込めるように配慮した。利用者のアプローチは幅員が広く歩道のある南道路側からとし管理用アプローチは歩道のない西道路側からとすることで利用者と管理者のアプローチを明快に分離する計画とした。駐車場は南西側の交差点から離れた位置に計画することで歩行者の安全性に配慮した。'},
+  {cat:'配置計画',icon:'📍',src:'課題9',q:'周辺環境への配慮（配置計画・外部動線計画）について考慮したこと',hint:'セットバック距離・賑わい連続・歩行者動線と駐車場の分離',keywords:['セットバック','圧迫感','賑わい','動線','分離','駐車場','北側'],model:'周辺への圧迫感を軽減するため建築物は南北の道路境界線からそれぞれ6mセットバックして配置した。駅や周辺の事務所ビルの賑わいを連続させるため南側道路に面して主出入口の他店舗及びレストランの出入口を設けオープンスペースやカフェテラスを配置した。駐車場は歩行者動線と明確に分離するため北側に配置した。'},
+  {cat:'ゾーニング・動線',icon:'🔀',src:'課題2',q:'建築物のゾーニング及び階高計画について考慮したこと',hint:'部門別の階分け・管理ゾーンを利用者ゾーンから分離・階高均等化と理由',keywords:['ゾーニング','部門','管理','分離','動線','階高','梁せい','4m'],model:'共用・管理部門を1階、学習部門を2階、文化教養部門を3階にまとめ階ごとに部門を明快に分ける配置とすることで施設の利用のしやすさに配慮した。管理部門及び設備は建物の1階西側にまとめ利用者のゾーンと明快に分離することで利用者動線と交錯しない計画とした。階高は梁せい及び空調方式によるクリアランスや経済性を考慮し各階を4mで揃える計画とした。'},
+  {cat:'ゾーニング・動線',icon:'🔀',src:'課題4',q:'書籍の搬入動線について考慮したこと',hint:'搬入動線と利用者動線の明確な分離・荷解き配本スペースの位置・管理ゾーン内にまとめる',keywords:['搬入','動線','分離','荷解き','管理ゾーン','交錯'],model:'荷解き配本スペースへの書籍の搬入動線は西側道路から確保することで南側道路からアプローチする利用者動線と明確に分離する計画とした。荷解き配本スペースとともに図書作業室及び閉架書庫を管理ゾーン内にまとめて配置することで搬入動線が屋内においても利用者動線と交錯しない計画とした。'},
+  {cat:'空間計画',icon:'🏛',src:'課題4',q:'一般開架スペースの計画（配置計画・室内計画）について考慮したこと',hint:'北向き配置・安定した自然採光・公園眺望・サービスカウンターの位置・レファレンスコーナー隣接',keywords:['自然採光','眺望','北向き','サービスカウンター','レファレンス','閲覧席'],model:'一般開架スペースは北向きの配置とすることで閲覧席に安定した自然採光が得られる計画とするとともに公園の眺望を取り込んだ快適な読書空間となるように配慮した。サービスカウンターは出入口に面して設けることで利用者にとって利用しやすくわかりやすい計画とした。レファレンスコーナーはサービスカウンターに隣接した位置に設け書籍の検索時にサービスを受けやすい計画とした。'},
+  {cat:'空間計画',icon:'🏛',src:'課題2',q:'多目的ホール及びホワイエの計画について考慮したこと',hint:'出入口2か所・多人数の出入り・ホワイエとエントランスの接続・人溜まりスペース',keywords:['ホワイエ','出入口','エントランス','人溜まり','多人数','2か所'],model:'多目的ホールはホワイエからの出入口を2か所設けることで多人数の利用者が一斉に出入りしやすい動線計画となるよう配慮した。ホワイエはエントランスホールに面して計画し直接行き来ができる計画とするとともにプランターで区画することで多目的ホール専用の人溜まりスペースとして適切な空間となるよう配慮した。'},
+  {cat:'UD・避難',icon:'♿',src:'課題4',q:'ユニバーサルデザインについて考慮したこと',hint:'点字ブロック・音声案内装置・ピクトグラム・円滑化誘導基準・段鼻の色調変化',keywords:['点字','音声案内','ピクトグラム','円滑化','段鼻','バリアフリー'],model:'館内のホールや廊下の壁には点字案内板を設置し床には点状ブロック及び線状ブロックを計画するとともに1階の出入口には音声案内装置を計画することですべての利用者が利用しやすいように配慮した。館内の案内板にはピクトグラムを採用し多様な国籍や年齢層の利用者が感覚的に理解しやすい計画とした。利用者用の階段・廊下及びエレベーターは円滑化誘導基準を満たす計画とし階段は段鼻の色調を変えることで視覚的にわかりやすい計画とした。'},
+  {cat:'構造計画',icon:'🏗',src:'課題1・2',q:'大スパン無柱空間を形成するための構造計画上考慮したこと',hint:'PC梁・たわみ抑制・PC梁支持柱のサイズアップ・小梁の等分割配置',keywords:['PC梁','プレストレスト','たわみ','無柱','スパン','サイズアップ','小梁'],model:'14mスパンとなる屋根の大梁はたわみやひび割れを抑制できるようにプレストレストコンクリート造で計画した。プレストレストコンクリートの大梁を支持する柱は長スパンの応力を安全に支持できるように一般の柱よりもサイズアップした断面寸法で計画した。小梁はスラブのたわみが過大とならないように14mスパンを4等分した位置に計画した。'},
+  {cat:'構造計画',icon:'🏗',src:'課題4',q:'閉架書庫の構造計画について（積載荷重への対応）',hint:'集密書架による積載荷重増大・スラブ厚250mm・小梁増配・7mスパン3分割',keywords:['積載荷重','集密書架','スラブ','小梁','250','3分割'],model:'閉架書庫は集密書架による積載荷重が大きいためスラブ厚さを厚くするとともに小梁の配置本数を増加した。集密書架を設置したためスラブ厚さは一般部分の200mmよりも厚い250mmとした。小梁は7mスパンを3分割する位置に配置し荷重を安全に支持できるようにした。'},
+  {cat:'構造計画',icon:'🏗',src:'課題3',q:'建築物全体の構造種別・架構形式・スパン割り及び主要部材断面寸法について考慮したこと',hint:'RC造の理由・ラーメン架構の理由・7mスパン・柱700角・大梁500×800',keywords:['鉄筋コンクリート','ラーメン','スパン','柱700','大梁','小梁','断面'],model:'構造種別は耐久性・耐火性に優れた鉄筋コンクリート造とした。架構形式は靭性能力に優れたラーメン架構とした。スパン割りはX方向7m・Y方向6mとし柱の負担面積が過大とならないようにした。柱は700mm×700mmで計画した。大梁はスパンの1/10以上の梁せいを確保し500mm×800mmで計画した。'},
+  {cat:'基礎構造',icon:'⬇️',src:'課題4',q:'採用した基礎構造の形状・基礎底面レベル・基礎梁の寸法等について考慮したこと',hint:'べた基礎・N値30以上の砂礫層・GL-2.5m・基礎梁500×2500',keywords:['べた基礎','N値','砂礫','GL','根入れ','基礎梁','支持地盤'],model:'3階建て鉄筋コンクリート造の重量を考慮しN値30以上の砂礫層を安全な支持地盤と考え安定性の高いべた基礎を採用した。基礎底面のレベルはN値30以上の支持層に確実に到達できるように根入れ深さをGL-2.5mで計画した。基礎梁はべた基礎の地盤反力を安全に支持できるように500mm×2500mmの断面寸法で計画した。'},
+  {cat:'基礎構造',icon:'⬇️',src:'課題1',q:'採用した基礎構造の形状・基礎底面レベル・基礎梁の寸法等について考慮したこと（課題1）',hint:'べた基礎・設備ピット兼用・GL-2m・基礎梁500×2000',keywords:['べた基礎','設備ピット','GL','根入れ','基礎梁','500×2000'],model:'基礎の形状は安定性が高く設備ピットとしても利用できるべた基礎とした。べた基礎の底面レベルは3階建ての建物総重量を支持するための安全な根入れ深さとして2mとした。基礎梁はべた基礎の地盤反力を安全に支持できるように500mm×2000mmの断面寸法で計画した。'},
+  {cat:'照明・空調',icon:'❄️',src:'課題4',q:'一般開架スペースの照明計画について考慮したこと',hint:'タスクアンビエント照明・750ルクス・昼光照明制御装置・省エネ',keywords:['タスクアンビエント','アンビエント','750','ルクス','昼光','省エネ','照明制御'],model:'一般開架スペースは室内全体をアンビエント照明（全般照明）とし書架及び閲覧席をタスク照明（局部照明）とするタスクアンビエント照明を採用することで省エネルギーに配慮した。閲覧席は机上で750ルクス程度の照度とすることで快適な読書環境に配慮した。昼光照明制御装置を採用することでさらなる省エネルギーにも配慮する計画とした。'},
+  {cat:'照明・空調',icon:'❄️',src:'課題1',q:'天井高の高い大空間の空調計画について考慮したこと',hint:'気積が大きい・ダクト接続型・吹出し口天井・吸込み口床面近く・ショートサーキット防止',keywords:['気積','ダクト接続型','吹出し','吸込み','床面','居住域','ショートサーキット'],model:'集会室は天井が高く気積が大きい空間であることからスロット型の吹出し口を天井面にバランスよく配置するとともに吸込み口をインテリアゾーンの床面近くに設置し空調空気が室の下方まで十分に到達する計画とすることで居住域が快適な室内環境となるように配慮した。'},
+  {cat:'照明・空調',icon:'❄️',src:'課題4',q:'空調機械室及び電気室の計画（更新・メンテナンス）について考慮したこと',hint:'管理ゾーン内配置・外壁側に扉・搬出入・点検スペース確保',keywords:['管理ゾーン','外壁','扉','搬出入','点検スペース','更新','メンテナンス'],model:'空調機械室及び電気室は管理ゾーン内に配置することで維持管理しやすい計画とするとともに外壁側に扉を設けることで設備機器の搬出入や更新のしやすさに配慮した。各機械室内の空気調和機及び受変電設備の周囲には十分な点検スペースを確保することで維持管理及び機器の更新がしやすい計画とした。'},
+  {cat:'省エネ・環境',icon:'☀️',src:'課題6',q:'省エネルギー化及び再生可能エネルギー導入について建築・設備で配慮したこと',hint:'庇による日射遮蔽と日射導入の両立・太陽光発電パネル・蓄電池',keywords:['庇','日射遮蔽','日射導入','太陽光','蓄電池','省エネ','エネルギー自立'],model:'建物の南面の開口部上部に庇を設置し夏期の日射遮蔽と冬期の日射導入を両立させることで空調負荷の抑制に配慮した。屋上に太陽光発電パネル及び蓄電池を設置し発電した電力を共用部の照明等に使用することでエネルギー自立度を高める計画とした。'},
+  {cat:'省エネ・環境',icon:'☀️',src:'課題7A',q:'省エネルギー及び二酸化炭素排出量削減（パッシブ・アクティブ技術）について考慮したこと',hint:'Low-E複層ガラス遮熱タイプ・アースチューブ・COPの高い熱源機',keywords:['Low-E','遮熱','アースチューブ','COP','ヒートポンプ','断熱','パッシブ'],model:'パッシブ技術として高い断熱性能と日射遮蔽性能を両立するためLow-E複層ガラス（遮熱タイプ）を採用した。アクティブ技術として外気導入時の負荷を低減するためアースチューブを採用し空気調和機に接続する計画とした。高効率空調を実現するためCOPの高い熱源機を採用した。'},
+  {cat:'防火・避難',icon:'🔥',src:'課題3',q:'防火区画（面積区画・竪穴区画）の区画形成について具体的に記述する',hint:'1500㎡以内・階ごと水平区画・特定防火設備・吹抜けは防火シャッター',keywords:['面積区画','竪穴区画','1500','特定防火設備','防火シャッター','吹抜け'],model:'面積区画は1500㎡以内で区画形成する必要があるため階ごとに水平区画する計画とした。竪穴区画となる階段やエレベーターの出入口には特定防火設備を設置し面積区画と兼用する計画とした。エントランスホールの3層の吹抜けについても竪穴区画となるため特定防火設備の防火シャッターを設置することで面積区画を兼用する計画とした。'},
+  {cat:'防火・避難',icon:'🔥',src:'課題9',q:'排煙計画について配慮したこと',hint:'天井高2.6m超・床から1.8m以上に開口・500㎡防煙区画・垂れ壁50cm・手動開放装置1.2m',keywords:['排煙','2.6m','1.8m','防煙区画','500㎡','垂れ壁','手動開放'],model:'火災時に発生する煙を速やかに外部へ排出し利用者の安全な避難を確保するため天井高が2.6mを超える居室においては床面からの高さが1.8m以上の部分に排煙上有効な開口部を設けた。基準階において500㎡以内の防煙区画を成立させるため出入口上部も天井面から50cm以上の垂れ壁となる計画とした。床面から1.2mの位置に手動開放装置を設置した。'}
+];
+
+// マーカー色分け
+const AIM_W=['とするため','となるように','に配慮して','できるように','を確保するため','を実現するため','が生じないように','とならないように','を高めるため','を抑制するため','を防止するため','を図るため','を低減するため','が利用しやすいように','がわかりやすいように','に優れているため','と交錯しないように','を促進するため'];
+const ACT_W=['を採用した','を設けた','を計画した','に配置した','を確保した','を設置した','な計画とした','よう配慮した','に配慮した。','で計画した','を行った','とした。'];
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function mark(text){
+  if(!text)return '';let t=text;
+  ACT_W.forEach(w=>{t=t.replace(new RegExp(esc(w),'g'),`\u0001act\u0002${w}\u0003`);});
+  AIM_W.forEach(w=>{t=t.replace(new RegExp(esc(w),'g'),`\u0001aim\u0002${w}\u0003`);});
+  t=t.replace(/(^|。\s{0,2})([^。\n\u0001]{1,20})(は、|については、)/g,(_,p,a,b)=>`${p}\u0001obj\u0002${a}${b}\u0003`);
+  t=t.replace(/\u0001obj\u0002([\s\S]*?)\u0003/g,'<span class="m-obj">$1</span>');
+  t=t.replace(/\u0001aim\u0002([\s\S]*?)\u0003/g,'<span class="m-aim">$1</span>');
+  t=t.replace(/\u0001act\u0002([\s\S]*?)\u0003/g,'<span class="m-act">$1</span>');
+  return t;
+}
+
+const KEY='seizu_essay_v1';
+const CATS=[...new Set(DB.map(d=>d.cat))];
+let selCat=null,curItem=null,history=[];
+try{history=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){history=[];}
+
+function sw(id){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',['practice','select','howto','history'][i]===id));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-'+id).classList.add('on');
+  if(id==='history')renderHistory();
+  window.scrollTo(0,0);
+}
+
+function buildCats(){
+  document.getElementById('cats').innerHTML=CATS.map(c=>{
+    const items=DB.filter(d=>d.cat===c),d=items[0];
+    return`<div class="cat-btn${selCat===c?' active':''}" onclick="pickCat('${c}')">
+      <div class="ic">${d.icon}</div><div class="nm">${c}</div><div class="ct">${items.length}問</div></div>`;
+  }).join('');
+}
+buildCats();
+function pickCat(c){selCat=c;buildCats();}
+
+function pickQ(){
+  if(!selCat){alert('カテゴリを選んでください');return;}
+  const pool=DB.filter(d=>d.cat===selCat);
+  curItem=pool[Math.floor(Math.random()*pool.length)];
+  document.getElementById('qtext').textContent=curItem.q;
+  document.getElementById('hintTxt').textContent=curItem.hint;
+  document.getElementById('hintBox').style.display='none';
+  document.getElementById('badges').innerHTML=`<span class="badge b-orange">${curItem.cat}</span><span class="badge b-line">${curItem.src}</span>`;
+  document.getElementById('ans').value='';
+  document.getElementById('ccount').textContent='0字';
+  document.getElementById('cbar').style.width='0%';
+  document.getElementById('fbCard').style.display='none';
+  document.getElementById('modelWrap').style.display='none';
+  sw('practice');
+}
+
+function toggleHint(){const h=document.getElementById('hintBox');h.style.display=h.style.display==='block'?'none':'block';}
+
+document.getElementById('ans').addEventListener('input',function(){
+  const n=this.value.length;
+  document.getElementById('ccount').textContent=n+'字';
+  document.getElementById('cbar').style.width=Math.min(n/200*100,100)+'%';
+  document.getElementById('cbar').style.background=n<50?'#c0392b':n<100?'#b8923a':'#3a7d44';
+});
+
+function scoreAnswer(ans,item){
+  const txt=ans.replace(/\s/g,''),len=txt.length;
+  const found=item.keywords.filter(k=>txt.includes(k));
+  const missing=item.keywords.filter(k=>!txt.includes(k));
+  const kwRatio=found.length/item.keywords.length;
+  const hasAim=AIM_W.some(w=>txt.includes(w));
+  const hasAct=ACT_W.some(w=>ans.includes(w));
+  const hasObj=['は、','については'].some(w=>ans.includes(w));
+  const structScore=(hasAim?1:0)+(hasAct?1:0)+(hasObj?1:0);
+  const hasNum=/[0-9０-９]/.test(txt);
+  const hasUnit=['mm','㎜','ルクス','lx','GL'].some(u=>txt.includes(u));
+  const hasMat=['RC','鉄筋コンクリート','PC','プレストレスト','Low-E','タスク'].some(m=>txt.includes(m));
+  const lenScore=len>=100&&len<=250?3:len>=70?2:len>=40?1:0;
+  const rubric=[
+    {title:'問いへの回答',stars:kwRatio>=0.6?3:kwRatio>=0.4?2:1,note:kwRatio>=0.6?'問いに沿って回答できています':'キーワードが不足しています'},
+    {title:'文章構成',stars:structScore>=3?3:structScore>=2?2:1,note:structScore>=3?'3要素が揃っています':structScore>=2?'構成はほぼOK':'「〜ため」「〜を計画した」を意識'},
+    {title:'キーワード',stars:Math.min(3,Math.round(kwRatio*3)),note:`${found.length}/${item.keywords.length}個含む`},
+    {title:'具体性',stars:(hasNum?1:0)+(hasUnit?1:0)+(hasMat?1:0),note:hasNum&&hasUnit?'数値・寸法あり':hasNum?'単位も追記を':'数値・材料名を盛り込もう'},
+    {title:'読みやすさ',stars:lenScore,note:len>=100&&len<=250?`${len}字・適切`:len<100?`${len}字・もう少し詳しく`:`${len}字・整理しよう`},
+    {title:'図面整合',stars:kwRatio>=0.5?2:1,note:'図面との整合を確認'}
+  ];
+  const avg=rubric.reduce((s,x)=>s+x.stars,0)/rubric.length;
+  const score=avg>=2.5?'A':avg>=1.5?'B':'C';
+  const label=score==='A'?'優秀':score==='B'?'良好':'要改善';
+  const good=found.length>0?`「${found.slice(0,3).join('」「')}」などのキーワードが含まれています。`:'記述内容は把握できています。';
+  const improve=missing.length>0?`「${missing.slice(0,3).join('」「')}」などを追加するとさらに充実します。`:!hasNum?'寸法・数値（例：GL-2m、750lx）を入れると具体性が上がります。':'模範解答と見比べてさらに磨きましょう。';
+  return{score,label,rubric,found,missing,good,improve,avg};
+}
+
+function stars(n){n=Math.max(0,Math.min(3,n));return'★'.repeat(n)+'☆'.repeat(3-n);}
+
+function submit(){
+  const ans=document.getElementById('ans').value.trim();
+  if(!ans){alert('記述を入力してください');return;}
+  if(!curItem){alert('まずカテゴリを選んで問題を出してください');return;}
+  const fb=scoreAnswer(ans,curItem);
+  const col=fb.score==='A'?'#3a7d44':fb.score==='B'?'#b8923a':'#c0392b';
+  document.getElementById('scoreArea').innerHTML=`<div class="score-big" style="background:${col}"><span class="lt">${fb.score}</span><div><div class="lb">${fb.label}</div><div class="sub">SCORE ${fb.avg.toFixed(1)} / 3.0</div></div></div>`;
+  document.getElementById('rubric').innerHTML=fb.rubric.map(r=>`<div class="ri"><div class="ri-t">${r.title}</div><div class="ri-s">${stars(r.stars)}</div><div class="ri-n">${r.note}</div></div>`).join('');
+  document.getElementById('kwArea').innerHTML=`<div class="hs-l" style="margin-bottom:6px">キーワードチェック</div>${fb.found.map(k=>`<span class="kw-t kw-f">✓ ${k}</span>`).join('')}${fb.missing.map(k=>`<span class="kw-t kw-m">✗ ${k}</span>`).join('')}`;
+  document.getElementById('fbComments').innerHTML=`<div class="fb-box fb-good"><strong>良かった点：</strong>${fb.good}</div><div class="fb-box fb-imp"><strong>改善ポイント：</strong>${fb.improve}</div>`;
+  document.getElementById('markerBox').innerHTML=mark(ans);
+  document.getElementById('modelTxt').textContent=curItem.model;
+  document.getElementById('modelSrc').textContent='TAC '+curItem.src;
+  document.getElementById('fbCard').style.display='block';
+  document.getElementById('modelWrap').style.display='none';
+  const rec={date:Date.now(),q:curItem.q,cat:curItem.cat,src:curItem.src,score:fb.score,label:fb.label,avg:fb.avg.toFixed(1),ans:ans,found:fb.found,missing:fb.missing,good:fb.good,improve:fb.improve,model:curItem.model};
+  history.unshift(rec);
+  if(history.length>100)history=history.slice(0,100);
+  save();
+  document.getElementById('fbCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(history));}catch(e){}}
+function toggleModel(){const w=document.getElementById('modelWrap');w.style.display=w.style.display==='block'?'none':'block';}
+function toggleLog(i){document.getElementById('lr-'+i).classList.toggle('open');}
+
+function renderHistory(){
+  const log=document.getElementById('log');
+  document.getElementById('stTotal').textContent=history.length;
+  document.getElementById('stA').textContent=history.filter(h=>h.score==='A').length;
+  const recent=history.slice(0,5);
+  const avg=recent.length?(recent.reduce((a,h)=>a+parseFloat(h.avg),0)/recent.length).toFixed(1):'--';
+  document.getElementById('stAvg').textContent=avg;
+  if(!history.length){log.innerHTML='<li class="empty">まだ記録なし。1問やってみよう。</li>';return;}
+  log.innerHTML=history.map((h,i)=>{
+    const col=h.score==='A'?'#3a7d44':h.score==='B'?'#b8923a':'#c0392b';
+    const d=new Date(h.date);
+    const dstr=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    const kwF=(h.found||[]).map(k=>`<span class="kw-t kw-f">✓ ${k}</span>`).join('');
+    const kwM=(h.missing||[]).map(k=>`<span class="kw-t kw-m">✗ ${k}</span>`).join('');
+    return`<li class="log-row" id="lr-${i}" onclick="toggleLog(${i})">
+      <div class="log-head">
+        <div class="log-grade" style="color:${col}">${h.score}</div>
+        <div class="log-q">
+          <div class="log-meta">${dstr} ・ ${h.cat} ・ ${h.src}</div>
+          <div class="log-title">${h.q}</div>
+        </div>
+        <span class="chev">▼</span>
+      </div>
+      <div class="log-detail" onclick="event.stopPropagation()">
+        <div class="hs">
+          <div class="hs-l">あなたの記述（色分け）</div>
+          <div class="marker-legend" style="margin-bottom:6px">
+            <span class="m-obj" style="padding:0 6px">対象</span>
+            <span class="m-aim" style="padding:0 6px">目的</span>
+            <span class="m-act" style="padding:0 6px">実施内容</span>
+          </div>
+          <div style="font-size:13px;line-height:2.5;background:#fff;border:1.5px solid var(--line);border-radius:3px;padding:11px">${mark(h.ans)}</div>
+        </div>
+        <div class="hs">
+          <div class="hs-l">採点 ${h.avg}/3.0</div>
+          <div style="margin-bottom:6px">${kwF}${kwM}</div>
+          <div class="fb-box fb-good">✔ ${h.good||''}</div>
+          <div class="fb-box fb-imp">→ ${h.improve||''}</div>
+        </div>
+        <div class="hs">
+          <div class="hs-l">解答例（${h.src}）</div>
+          <div class="model-box">${h.model||'—'}</div>
+        </div>
+      </div>
+    </li>`;
+  }).join('');
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(history,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='記述練習履歴_'+new Date().toLocaleDateString('ja-JP').replace(/\//g,'')+'.json';a.click();
+  URL.revokeObjectURL(url);
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(Array.isArray(d)){history=d;save();renderHistory();alert('履歴を復元しました（'+d.length+'件）');}else alert('ファイル形式が正しくありません');}catch(err){alert('読み込みに失敗しました');}};
+  r.readAsText(f);e.target.value='';
+}
+function clearAll(){if(confirm('すべての履歴を削除しますか？取り消せません。')){history=[];save();renderHistory();}}
+</script>
+</body>
+</html>
